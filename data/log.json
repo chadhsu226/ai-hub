@@ -1,5 +1,77 @@
 [
 {
+"ts": "2026-12-05T06:38:22+08:00",
+"agent": "SYSTEM",
+"msg": "完成：8/9 來源成功 (+20s)",
+"level": "info"
+},
+{
+"ts": "2026-12-05T06:38:22+08:00",
+"agent": "ALLOC",
+"msg": "建議權重 台股 38% / 美股 22% / 債券 25% / 加密資產 0% / 現金 15%",
+"level": "info"
+},
+{
+"ts": "2026-12-05T06:38:22+08:00",
+"agent": "MOMENTUM",
+"msg": "TAIEX RSI14=51.4 20日動能=+1.13% 費半前一日=-2.59%",
+"level": "info"
+},
+{
+"ts": "2026-12-05T06:38:22+08:00",
+"agent": "RISK",
+"msg": "OOS 策略 Sharpe=1.59 MDD=25.0% VaR95=2.64%",
+"level": "info"
+},
+{
+"ts": "2026-12-05T06:38:22+08:00",
+"agent": "MODEL",
+"msg": "邏輯斯迴歸 P_factor=0.566 → 疊加情緒 P_ens=0.610；OOS 準確率 55.5%（基準 56.9%）AUC=0.508",
+"level": "info"
+},
+{
+"ts": "2026-12-05T06:38:18+08:00",
+"agent": "SENTIMENT",
+"msg": "48h 加權情緒 EMA=+0.368（方法：lexicon）",
+"level": "info"
+},
+{
+"ts": "2026-12-05T06:38:18+08:00",
+"agent": "FETCH",
+"msg": "新聞 50 則（新進 21 則待評分）",
+"level": "info"
+},
+{
+"ts": "2026-12-05T06:38:17+08:00",
+"agent": "FETCH",
+"msg": "FRED DGS10 失敗：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read",
+"level": "warn"
+},
+{
+"ts": "2026-12-05T06:38:04+08:00",
+"agent": "FETCH",
+"msg": "TWSE MI_INDEX 266 檔指數（資料日 2026-12-04）",
+"level": "info"
+},
+{
+"ts": "2026-12-05T06:38:04+08:00",
+"agent": "FETCH",
+"msg": "2330 K 線 266 根（Yahoo Finance 1m）",
+"level": "info"
+},
+{
+"ts": "2026-12-05T06:38:02+08:00",
+"agent": "FETCH",
+"msg": "KPI TAIEX 加權指數=40,963.46 · 2330 台積電=2,260.00 · USD / TWD=33.04 · VIX 恐慌指數=21.67 · 費城半導體=9,362.48",
+"level": "info"
+},
+{
+"ts": "2026-12-05T06:38:01+08:00",
+"agent": "SYSTEM",
+"msg": "管線啟動 2026-12-05 06:38 (Asia/Taipei) (+0s)",
+"level": "info"
+},
+{
 "ts": "2026-12-04T23:06:26+08:00",
 "agent": "SYSTEM",
 "msg": "完成：8/9 來源成功 (+23s)",
@@ -1123,78 +1195,6 @@
 },
 {
 "ts": "2026-11-29T11:49:57+08:00",
-"agent": "FETCH",
-"msg": "FRED DGS10 失敗：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read",
-"level": "warn"
-},
-{
-"ts": "2026-11-29T11:49:43+08:00",
-"agent": "FETCH",
-"msg": "TWSE MI_INDEX 264 檔指數（資料日 2026-11-27）",
-"level": "info"
-},
-{
-"ts": "2026-11-29T11:49:42+08:00",
-"agent": "FETCH",
-"msg": "2330 K 線 266 根（Yahoo Finance 1m）",
-"level": "info"
-},
-{
-"ts": "2026-11-29T11:49:41+08:00",
-"agent": "FETCH",
-"msg": "KPI TAIEX 加權指數=39,308.08 · 2330 台積電=2,180.00 · USD / TWD=32.98 · VIX 恐慌指數=23.81 · 費城半導體=9,186.71",
-"level": "info"
-},
-{
-"ts": "2026-11-29T11:49:40+08:00",
-"agent": "SYSTEM",
-"msg": "管線啟動 2026-11-29 11:49 (Asia/Taipei) (+0s)",
-"level": "info"
-},
-{
-"ts": "2026-11-29T06:52:30+08:00",
-"agent": "SYSTEM",
-"msg": "完成：8/9 來源成功 (+21s)",
-"level": "info"
-},
-{
-"ts": "2026-11-29T06:52:30+08:00",
-"agent": "ALLOC",
-"msg": "建議權重 台股 35% / 美股 21% / 債券 25% / 加密資產 4% / 現金 14%",
-"level": "info"
-},
-{
-"ts": "2026-11-29T06:52:30+08:00",
-"agent": "MOMENTUM",
-"msg": "TAIEX RSI14=42.2 20日動能=-13.06% 費半前一日=-0.65%",
-"level": "info"
-},
-{
-"ts": "2026-11-29T06:52:30+08:00",
-"agent": "RISK",
-"msg": "OOS 策略 Sharpe=1.46 MDD=25.0% VaR95=2.64%",
-"level": "info"
-},
-{
-"ts": "2026-11-29T06:52:30+08:00",
-"agent": "MODEL",
-"msg": "邏輯斯迴歸 P_factor=0.544 → 疊加情緒 P_ens=0.577；OOS 準確率 54.9%（基準 56.6%）AUC=0.504",
-"level": "info"
-},
-{
-"ts": "2026-11-29T06:52:27+08:00",
-"agent": "SENTIMENT",
-"msg": "48h 加權情緒 EMA=+0.265（方法：lexicon）",
-"level": "info"
-},
-{
-"ts": "2026-11-29T06:52:27+08:00",
-"agent": "FETCH",
-"msg": "新聞 50 則（新進 14 則待評分）",
-"level": "info"
-},
-{
-"ts": "2026-11-29T06:52:26+08:00",
 "agent": "FETCH",
 "msg": "FRED DGS10 失敗：HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read",
 "level": "warn"
