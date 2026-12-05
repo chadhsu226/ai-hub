@@ -1,17 +1,4 @@
 {
-"cnyes:6674310": {
-"id": "cnyes:6674310",
-"title": "〈熱門股〉華通LEO題材夯獲外資回補 股價周漲20%站上月線",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6674310",
-"source": "鉅亨網",
-"ts": "2026-11-28T07:30:21+08:00",
-"score": 0.0,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 0",
-"method": "lexicon"
-},
 "cnyes:6674470": {
 "id": "cnyes:6674470",
 "title": "景碩601.7億元ABF擴產案獲准既有產線近滿載、首波增量看2027年中",
@@ -79,129 +66,6 @@
 "sectors": [],
 "tickers": [],
 "reason": "詞典法：正向詞 1、負向詞 0",
-"method": "lexicon"
-},
-"cnyes:6674171": {
-"id": "cnyes:6674171",
-"title": "〈熱門股〉王品成資金避風港 穩居觀光餐旅股王",
-"summary": "王品宣布今年尾牙席開近千桌，辦成演唱會級萬人盛會。\n明年展店聚焦火鍋品類，並將招募逾1200人。\n法人看好王品今明年獲利動能，股價為觀光餐旅業唯一站上200元。",
-"url": "https://news.cnyes.com/news/id/6674171",
-"source": "鉅亨網",
-"ts": "2026-11-28T11:20:03+08:00",
-"score": 0.8,
-"sectors": [
-"觀光餐旅"
-],
-"tickers": [],
-"reason": "詞典法：正向詞 2、負向詞 0",
-"method": "lexicon"
-},
-"cnyes:6674177": {
-"id": "cnyes:6674177",
-"title": "黃仁勳回鍋輝達CEO台股噴漲3310點創紀錄、富邦006208分割投票、融資維持率120%上路 本周大事回顧",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6674177",
-"source": "鉅亨網",
-"ts": "2026-11-28T11:10:06+08:00",
-"score": 0.0,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 0",
-"method": "lexicon"
-},
-"cnyes:6674366": {
-"id": "cnyes:6674366",
-"title": "〈台新新光金法說〉AI重點筆記2026/11/27",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6674366",
-"source": "鉅亨網",
-"ts": "2026-11-28T10:54:30+08:00",
-"score": 0.0,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 0",
-"method": "lexicon"
-},
-"cnyes:6673135": {
-"id": "cnyes:6673135",
-"title": "〈國泰金法說〉AI重點筆記2026/11/27",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6673135",
-"source": "鉅亨網",
-"ts": "2026-11-28T10:38:21+08:00",
-"score": 0.0,
-"sectors": [
-"金融保險"
-],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 0",
-"method": "lexicon"
-},
-"cnyes:6674169": {
-"id": "cnyes:6674169",
-"title": "〈熱門股〉健策三片式均熱片明年量產 周漲逾3成",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6674169",
-"source": "鉅亨網",
-"ts": "2026-11-28T10:10:06+08:00",
-"score": 0.0,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 0",
-"method": "lexicon"
-},
-"cnyes:6674232": {
-"id": "cnyes:6674232",
-"title": "〈熱門股〉川湖獲法人力挺谷底反彈周漲逾3成 新廠擴建時程提前2年",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6674232",
-"source": "鉅亨網",
-"ts": "2026-11-28T10:00:06+08:00",
-"score": 0.0,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 0",
-"method": "lexicon"
-},
-"cnyes:6674323": {
-"id": "cnyes:6674323",
-"title": "鉅亨速報 - Factset 最新調查：國泰金(2882-TW)EPS預估下修至8.9元，預估目標價為127.1元",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6674323",
-"source": "鉅亨網",
-"ts": "2026-11-28T08:11:15+08:00",
-"score": -0.6,
-"sectors": [
-"金融保險"
-],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 1",
-"method": "lexicon"
-},
-"cnyes:6674322": {
-"id": "cnyes:6674322",
-"title": "鉅亨速報 - Factset 最新調查：元大金(2885-TW)目標價調降至70元，幅度約5.41%",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6674322",
-"source": "鉅亨網",
-"ts": "2026-11-28T08:10:51+08:00",
-"score": -0.6,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 1",
-"method": "lexicon"
-},
-"cnyes:6674321": {
-"id": "cnyes:6674321",
-"title": "鉅亨速報 - Factset 最新調查：第一金(2892-TW)目標價調升至40元，幅度約8.11%",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6674321",
-"source": "鉅亨網",
-"ts": "2026-11-28T08:10:20+08:00",
-"score": 0.0,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 0",
 "method": "lexicon"
 },
 "udn:9907615": {
@@ -8994,6 +8858,254 @@
 ],
 "tickers": [],
 "reason": "詞典法：正向詞 5、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6681477": {
+"id": "cnyes:6681477",
+"title": "磐儀(3594)熱成像系統接獲半導體廠訂單用於廠區工安監測",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6681477",
+"source": "鉅亨網",
+"ts": "2026-12-05T12:30:08+08:00",
+"score": 0.6,
+"sectors": [
+"半導體"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 1、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6681476": {
+"id": "cnyes:6681476",
+"title": "緯穎整櫃代工比重降至8%緯創仍加碼墨西哥伺服器產能",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6681476",
+"source": "鉅亨網",
+"ts": "2026-12-05T12:30:08+08:00",
+"score": 0.0,
+"sectors": [
+"電腦及週邊"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6681351": {
+"id": "cnyes:6681351",
+"title": "〈熱門股〉安碁資訊周漲逾4成 股價追平歷史前高",
+"summary": "安碁資訊前11月合併營收24.67億元，年增13.86%。\n公司看好第四季傳統旺季，政府與SI大型專案陸續驗收可望帶動營收。\nAI加速攻擊演變，資安防護需求升溫，本周股價大漲46%並追平歷史高點。",
+"url": "https://news.cnyes.com/news/id/6681351",
+"source": "鉅亨網",
+"ts": "2026-12-05T12:30:02+08:00",
+"score": 1.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 3、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6680248": {
+"id": "cnyes:6680248",
+"title": "黃仁勳赴美國參議院聽證會、金控法說周、0050換股 本周大事回顧",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6680248",
+"source": "鉅亨網",
+"ts": "2026-12-05T12:10:03+08:00",
+"score": 0.0,
+"sectors": [
+"金融保險"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6681447": {
+"id": "cnyes:6681447",
+"title": "揚智(3041)新一代機上盒晶片將接棒拚2027年下半年貢獻營收",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6681447",
+"source": "鉅亨網",
+"ts": "2026-12-05T12:00:09+08:00",
+"score": 0.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6681432": {
+"id": "cnyes:6681432",
+"title": "沛亨(6291)光纖產能增至4倍再擴產先找廠房",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6681432",
+"source": "鉅亨網",
+"ts": "2026-12-05T11:30:07+08:00",
+"score": 0.6,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 1、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6681424": {
+"id": "cnyes:6681424",
+"title": "強新(5013)半導體潔淨管產能滿載增購設備拚明年上半年驗收",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6681424",
+"source": "鉅亨網",
+"ts": "2026-12-05T11:00:11+08:00",
+"score": 0.0,
+"sectors": [
+"半導體"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6681372": {
+"id": "cnyes:6681372",
+"title": "南茂(8150)處分低階驅動IC設備騰出產線做記憶體與混合訊號晶片",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6681372",
+"source": "鉅亨網",
+"ts": "2026-12-05T10:00:22+08:00",
+"score": 0.0,
+"sectors": [
+"半導體"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6679589": {
+"id": "cnyes:6679589",
+"title": "雙雄「土洋對決」！第一金獲00878納入強漲逾6% 兆豐金前10月賺贏去年配息看俏",
+"summary": "第一金納入00878成分股，11/30至12/3投信狂掃逾19萬張，周五收38元單周漲6.44%。\n第一金前三季稅後淨利262.25億元、EPS 1.82元，創同期新高。\n兆豐金投信連10日買超、外資調節，周五收47.45元；前十月稅後純益343.31億元、EPS 2.31元，配息擬維持近7成。",
+"url": "https://news.cnyes.com/news/id/6679589",
+"source": "鉅亨網",
+"ts": "2026-12-05T10:00:06+08:00",
+"score": 0.8,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 2、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6681370": {
+"id": "cnyes:6681370",
+"title": "〈熱門股〉聯茂高階CCL產能持續上線衝鋒營收 股價周漲逾4成",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6681370",
+"source": "鉅亨網",
+"ts": "2026-12-05T09:57:19+08:00",
+"score": 0.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6680160": {
+"id": "cnyes:6680160",
+"title": "〈熱門股〉外資連11買！大銀微系統單周飆漲逾35% 法人看旺Q4表現",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6680160",
+"source": "鉅亨網",
+"ts": "2026-12-05T09:20:03+08:00",
+"score": 0.6,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 1、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6679777": {
+"id": "cnyes:6679777",
+"title": "〈熱門股〉金寶明年新品齊發力看好毛利率表現 周漲逾2成",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6679777",
+"source": "鉅亨網",
+"ts": "2026-12-05T09:10:04+08:00",
+"score": 0.6,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 1、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6680931": {
+"id": "cnyes:6680931",
+"title": "〈熱門股〉撼訊高階顯卡需求回補及工控專案 本周股價強漲逾二成",
+"summary": "撼訊受惠高階顯卡拉貨回溫，4日收86.1元，本周漲約23%，連7日上漲、漲約38%。\n主力採AMD平台，高階顯卡需求回補，產品組合朝較高單價區間移動，並延伸至AI運算。\n供應鏈傳輝達、超微自第4季起縮減消費級與遊戲晶片配貨，市場憂貨源吃緊與價格波動。",
+"url": "https://news.cnyes.com/news/id/6680931",
+"source": "鉅亨網",
+"ts": "2026-12-05T08:30:03+08:00",
+"score": 0.6,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 1、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6681347": {
+"id": "cnyes:6681347",
+"title": "大立光11月營收49.79億元呈月減、年減  估本月出貨動能再下滑",
+"summary": "大立光11月營收49.79億元，月減14.83%、年減6.28%，1-11月營收557.07億元，年增0.32%\n因市場需求進入淡季，12月出貨動能預估將較11月下降，屬正常季節性走勢\n2026年前三季營收448.6億元、毛利率46.9%、稅後純益159.76億元，每股純益121.98元",
+"url": "https://news.cnyes.com/news/id/6681347",
+"source": "鉅亨網",
+"ts": "2026-12-05T08:10:48+08:00",
+"score": -0.5,
+"sectors": [
+"光電"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 1、負向詞 3",
+"method": "lexicon"
+},
+"cnyes:6681310": {
+"id": "cnyes:6681310",
+"title": "營收速報 - 2026年12月5日台股中小型公司11月營收一覽（新增210家）",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6681310",
+"source": "鉅亨網",
+"ts": "2026-12-05T07:55:18+08:00",
+"score": 0.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6681309": {
+"id": "cnyes:6681309",
+"title": "營收速報 - 2026年12月5日台股大型公司11月營收一覽（新增12家）",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6681309",
+"source": "鉅亨網",
+"ts": "2026-12-05T07:55:15+08:00",
+"score": 0.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"udn:9921760": {
+"id": "udn:9921760",
+"title": "藥華藥營收／11月突破31億元、年增再度翻倍 雙引擎成長動能全面釋放",
+"summary": "藥華藥（6446）5日公告11月營收31.4億元，月增10.6%、年增102.0%，連續五個月刷新單月歷史新高。",
+"url": "https://money.udn.com/money/story/5710/9921760",
+"source": "經濟日報",
+"ts": "2026-12-05T10:57:35+08:00",
+"score": 1.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 4、負向詞 0",
+"method": "lexicon"
+},
+"udn:9921745": {
+"id": "udn:9921745",
+"title": "大立光營收／11月49.79億元、月減15% 估12月出貨動能下滑",
+"summary": "大立光（3008）5日公布11月合併營收49.79億元，月減15%，年減6%；大立光表示，由於已步入淡季，預估12月出貨動能較11月下滑。",
+"url": "https://money.udn.com/money/story/5710/9921745",
+"source": "經濟日報",
+"ts": "2026-12-05T10:52:07+08:00",
+"score": -1.0,
+"sectors": [
+"光電"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 3",
 "method": "lexicon"
 }
 }
