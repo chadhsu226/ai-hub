@@ -414,7 +414,9 @@ def process_news():
         sect[s] = {"sentiment": (sum(a * b for a, b in sub) / t) if t else None, "n": sum(1 for a, _ in sub if a > 0)}
     methods = sorted({n.get("method", "") for n in allnews[:40]})
     log("SENTIMENT", f"48h 加權情緒 EMA={ema:+.3f}（方法：{', '.join(methods)}）")
-    return allnews[:40], ema, sect, methods
+    # 前端列表顯示 40 則；星圖與羅盤需要完整 48 小時分佈，最多帶 150 則
+    recent = [n for n in allnews if n["ts"] >= (NOW - timedelta(hours=48)).isoformat()]
+    return (recent if len(recent) > 40 else allnews[:40])[:150], ema, sect, methods
 
 
 # ───────────────────────── 因子模型 ─────────────────────────

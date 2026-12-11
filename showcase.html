@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 投資決策中樞 v2</title>
+<meta name="claude:search" content="A dark trading-terminal style dashboard that demonstrates a multi-agent AI investment decision system with simulated market data. It shows live candlesticks with Bollinger bands and an AI forecast cone, an agent consensus gauge and radar, a typewriter AI analyst commentary, a sector sentiment treemap, capital-flow sankey, risk monitor, news sentiment feed, order book with depth chart and an agent log. A guided presentation mode spotlights each panel with an explanation. Similar to a Bloomberg-style market cockpit used for teaching.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=JetBrains+Mono:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a showcase trading cockpit for a college AI project, shown on a projector
+   IDEA the multi-monitor terminal on a trading desk, where every panel is one AI agent at work
+   PICTURE the live candle chart with an AI forecast cone, beside the agents' consensus gauge and radar
+   COLOUR near-black ground, cyan for AI, violet for forecasts, orange for the ensemble core, red/green by market convention
+   TYPE Inter Tight + Noto Sans TC for words, JetBrains Mono for every figure
+   LAYOUT laptop: chart 8 cols + consensus column 4, then three rows of panels; phone: one column, chart first */
+:root{color-scheme:dark;--bg:#04060a;--p1:#0b111b;--p2:#070b12;--line:#1b2535;--line2:#2a3a52;--dim:#7d8ca3;--txt:#d3dceb;--hi:#fff;--cyan:#3fd4ff;--orange:#ff9a2e;--green:#2ee68a;--red:#ff4d5e;--yellow:#ffd23f;--violet:#a68bff;--up:var(--red);--dn:var(--green)}
+body.west{--up:var(--green);--dn:var(--red)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{background:var(--bg)}
+body{color:var(--txt);font:13px/1.45 'Inter Tight','Noto Sans TC',system-ui,sans-serif;overflow-x:clip;min-height:100%;background:radial-gradient(1200px 620px at 78% -12%,rgba(63,212,255,.11),transparent 62%),radial-gradient(900px 520px at -8% 108%,rgba(255,154,46,.08),transparent 60%),var(--bg)}
+.num{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.scan{pointer-events:none;position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px);z-index:9}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(12px,1.2vw);border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(11,17,27,.9),rgba(4,6,10,.6))}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;flex:none}
+.t1{font-weight:800;color:var(--hi);font-size:17px;letter-spacing:.02em}
+.t1 b{color:var(--cyan)}
+.t2{color:var(--dim);font-size:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button,.btn{font:600 12.5px 'Inter Tight','Noto Sans TC',sans-serif;color:var(--txt);background:#0c1320;border:0;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button:hover,.btn:hover{background:#13203a;color:var(--hi)}
+.seg button.on{background:rgba(63,212,255,.16);color:var(--cyan)}
+.btn{border:1px solid var(--line2);border-radius:8px}
+.btn.pri{background:linear-gradient(135deg,#1478ff,#3fd4ff);color:#021018;border-color:transparent}
+.btn.pri:hover{filter:brightness(1.12);color:#021018}
+button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.meta{display:flex;align-items:center;gap:12px;margin-left:auto;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-size:12px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.1s infinite}
+body.paused .live{color:var(--yellow)}
+body.paused .live i{background:var(--yellow);box-shadow:0 0 10px var(--yellow);animation:none}
+@keyframes blink{50%{opacity:.25}}
+.badge{border:1px solid var(--orange);color:var(--orange);padding:3px 9px;font-size:11px;border-radius:4px;white-space:nowrap}
+.clock{color:var(--hi);font-size:14px;font-weight:600;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.kpi{padding:10px 14px 8px;border-right:1px solid var(--line);position:relative}
+.kpi .k{color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.kpi .v{font-size:21px;font-weight:800;color:var(--hi)}
+.kpi .d{font-size:12px;white-space:nowrap}
+.kpi canvas{display:block;width:100%;height:26px;margin-top:4px}
+.up{color:var(--up)!important}.dn{color:var(--dn)!important}
+.flashUp{animation:fu .7s}.flashDn{animation:fd .7s}
+@keyframes fu{0%{background:color-mix(in srgb,var(--up) 22%,transparent)}100%{background:transparent}}
+@keyframes fd{0%{background:color-mix(in srgb,var(--dn) 22%,transparent)}100%{background:transparent}}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;padding:12px max(12px,1.2vw)}
+.p{background:linear-gradient(180deg,var(--p1),var(--p2));border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);transition:border-color .3s}
+.p:hover{border-color:var(--line2)}
+.p::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;background:linear-gradient(var(--cyan),var(--cyan)) top left/12px 1px no-repeat,linear-gradient(var(--cyan),var(--cyan)) top left/1px 12px no-repeat,linear-gradient(var(--cyan),var(--cyan)) bottom right/12px 1px no-repeat,linear-gradient(var(--cyan),var(--cyan)) bottom right/1px 12px no-repeat}
+.p h3{font-size:13px;color:#e6edf7;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.p h3 .l{display:flex;align-items:center;gap:8px}
+.p h3 .l::before{content:"";width:7px;height:7px;flex:none;background:var(--cyan);border-radius:50%;box-shadow:0 0 8px var(--cyan)}
+.p h3 .t{color:var(--dim);font-weight:400;font-size:12px;white-space:nowrap}
+.a-candle{grid-column:span 8}
+.a-side{grid-column:span 4;display:grid;gap:12px;grid-template-rows:auto 1fr}
+.a-nn{grid-column:span 5}.a-heat{grid-column:span 3}.a-flow{grid-column:span 4}
+.a-risk{grid-column:span 4}.a-news{grid-column:span 5}.a-ob{grid-column:span 3}
+.a-log{grid-column:span 12}
+.fig{position:relative}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cand{height:420px}.nn{height:330px}.sk{height:300px}.eq{height:170px}.g1{height:118px}.rd{height:220px}.dp{height:84px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px 0;color:var(--dim);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.legend i.cone{height:10px;background:linear-gradient(90deg,rgba(166,139,255,.6),rgba(166,139,255,.1))}
+.legend i.bb{height:10px;background:rgba(63,212,255,.18);border:1px solid rgba(63,212,255,.5)}
+.cons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;padding:4px 6px 8px}
+.read{text-align:center;margin-top:-6px}
+.big{font-size:30px;font-weight:800;color:var(--hi);line-height:1.1}
+.lbl{color:var(--dim);font-size:12px}
+.chip{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:999px;font:800 12px 'JetBrains Mono',monospace;border:1px solid currentColor}
+.ins{padding:12px 14px 14px;font-size:14.5px;line-height:1.75;color:#e3eaf5}
+.ins p{display:inline;font-family:'Noto Sans TC',sans-serif}
+.caret{display:inline-block;width:8px;height:16px;background:var(--cyan);vertical-align:-3px;margin-left:2px;animation:blink .8s infinite}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font-size:12px;padding:2px 8px;border-radius:4px;background:#101a2a;border:1px solid var(--line2);white-space:nowrap}
+.tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(66px,1fr));gap:4px;padding:10px;height:calc(100% - 42px);min-height:300px}
+.cell{border-radius:6px;padding:7px 8px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;transition:background .9s,transform .2s;cursor:default;overflow:hidden}
+.cell:hover{transform:scale(1.03);outline:1px solid rgba(255,255,255,.5)}
+.cell .n{font:500 12.5px 'Noto Sans TC',sans-serif;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .x{font:800 16px 'JetBrains Mono',monospace}
+.cell.w2{grid-column:span 2}.cell.h2{grid-row:span 2}
+.cell.w2.h2 .x{font-size:26px}.cell.w2.h2 .n{font-size:15px}
+.risk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+.rm{border:1px solid var(--line);padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.015)}
+.rm .k{color:var(--dim);font-size:12px}
+.rm .v{font-size:19px;font-weight:800;color:var(--hi);margin:2px 0 5px}
+.rm .bar{height:3px;background:#141b26;border-radius:2px;overflow:hidden}
+.rm .bar i{display:block;height:3px;transition:width .6s}
+.news{height:390px;overflow:hidden;padding:2px 12px}
+.ni{padding:8px 0;border-bottom:1px dashed var(--line);animation:slide .5s ease-out}
+.ni.hot{background:linear-gradient(90deg,rgba(255,210,63,.08),transparent);margin:0 -12px;padding:8px 12px}
+@keyframes slide{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.ni .meta2{display:flex;justify-content:space-between;gap:8px;color:var(--dim);font-size:12px}
+.ni .hd{font:500 14px 'Noto Sans TC',sans-serif;color:#eef3fa;margin:3px 0 5px}
+.ni .tg{font-size:11px;color:var(--yellow);border:1px solid rgba(255,210,63,.5);padding:0 5px;border-radius:3px;margin-right:6px}
+.sbar{height:4px;background:#141b26;border-radius:2px;position:relative}
+.sbar i{position:absolute;top:0;height:4px;border-radius:2px}
+.ob{padding:6px 12px 0;font-size:12px}
+.obr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;padding:1px 4px;line-height:1.55}
+.obr i{position:absolute;top:1px;bottom:1px;right:0;opacity:.2;transition:width .4s;border-radius:2px}
+.obr span{position:relative;text-align:right}
+.obr span:first-child{text-align:left}
+.mid{text-align:center;font-size:17px;font-weight:800;padding:5px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:4px 0}
+.log{height:176px;overflow:hidden;padding:8px 12px;font-size:12px;line-height:1.85;columns:2;column-gap:28px;column-rule:1px solid var(--line)}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:slide .3s;break-inside:avoid}
+.log .ts{color:var(--dim)}
+.tape{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:8px 0;background:#060a10;font-size:12.5px}
+.tape div{display:inline-block;animation:mq 70s linear infinite;padding-left:100%}
+.tape span{margin-right:34px}
+@keyframes mq{to{transform:translateX(-100%)}}
+footer{padding:14px max(12px,1.2vw) 26px;color:var(--dim);font:13px/1.8 'Noto Sans TC',sans-serif;max-width:1100px}
+footer b{color:var(--orange);font-weight:500}
+#boot{position:fixed;inset:0;z-index:40;background:radial-gradient(800px 500px at 50% 40%,#0b1a2e,#030509 70%);display:grid;place-items:center;transition:opacity .6s;cursor:pointer}
+#boot.done{opacity:0;pointer-events:none}
+.bootbox{width:min(520px,calc(100vw - 32px))}
+.bootbox h1{font:800 clamp(24px,4vw,34px)/1.1 'Inter Tight','Noto Sans TC',sans-serif;color:#fff;margin:14px 0 4px}
+.bootbox h1 b{color:var(--cyan)}
+.bootbox .s{color:var(--dim);font-size:13px;margin-bottom:18px}
+#bootLines{font:12.5px/1.9 'JetBrains Mono','Noto Sans TC',monospace;min-height:190px}
+#bootLines div{animation:slide .25s}
+#bootLines .ok{color:var(--green)}
+.pbar{height:3px;background:#122033;border-radius:2px;overflow:hidden;margin-top:10px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .3s}
+.skip{color:var(--dim);font-size:12px;margin-top:10px}
+.spot{position:fixed;z-index:30;border:1.5px solid var(--cyan);border-radius:12px;box-shadow:0 0 0 200vmax rgba(2,4,8,.74),0 0 30px rgba(63,212,255,.45);pointer-events:none;transition:all .45s cubic-bezier(.2,.8,.2,1);display:none}
+.cap{position:fixed;z-index:31;width:min(400px,calc(100vw - 32px));background:#0d1626;border:1px solid var(--line2);border-radius:12px;padding:16px 16px 12px;box-shadow:0 20px 50px rgba(0,0,0,.6);display:none;transition:top .45s,left .45s}
+.cap .n{color:var(--cyan);font:600 12px 'JetBrains Mono',monospace}
+.cap h4{font:700 19px/1.3 'Noto Sans TC',sans-serif;color:#fff;margin:4px 0 6px}
+.cap p{font:15px/1.7 'Noto Sans TC',sans-serif;color:#d3dceb}
+.cap .bt{display:flex;gap:8px;margin-top:12px;align-items:center}
+.cap .dots{display:flex;gap:4px;margin-right:auto}
+.cap .dots i{width:6px;height:6px;border-radius:50%;background:#2a3a52}
+.cap .dots i.on{background:var(--cyan)}
+body.touring .spot,body.touring .cap{display:block}
+@media(max-width:1180px){.a-candle,.a-side,.a-nn{grid-column:span 12}.a-side{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.a-heat,.a-flow,.a-risk,.a-news,.a-ob,.a-log{grid-column:span 6}.log{columns:1;height:auto;max-height:420px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi{border-bottom:1px solid var(--line)}}
+@media(max-width:720px){.grid>*,.a-side{grid-column:span 12}.a-side{grid-template-columns:minmax(0,1fr)}.cand{height:320px}.nn{height:280px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.meta{margin-left:0}.t2{display:none}.news{height:360px}}
+@media(prefers-reduced-motion:reduce){.tape div,.live i,.caret{animation:none}.spot,.cap{transition:none}.ni,.log div{animation:none}}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+<div id="boot" role="dialog" aria-label="系統啟動">
+  <div class="bootbox">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="none" stroke="#3fd4ff" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="#ff9a2e"/></svg>
+    <h1>MCU<b>//</b>FIN 啟動中</h1>
+    <div class="s">多代理人投資決策支援系統 · 教學展示版</div>
+    <div id="bootLines"></div>
+    <div class="pbar"><i id="bootBar"></i></div>
+    <div class="skip">點一下即可略過</div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd4ff"/><stop offset="1" stop-color="#a68bff"/></linearGradient></defs><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="rgba(63,212,255,.08)" stroke="url(#lg)" stroke-width="2"/><path d="M10 26 L16 19 L21 23 L30 13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="13" r="3" fill="#ff9a2e"/></svg>
+    <div><div class="t1">MCU<b>//</b>FIN · AI 投資決策中樞</div><div class="t2">多代理人投資決策支援系統 · 銘傳大學財務金融學系</div></div>
+  </div>
+  <div class="ctl">
+    <div class="seg" id="symSeg" role="group" aria-label="標的"><button data-s="2330" class="on">2330 台積電</button><button data-s="2454">2454 聯發科</button><button data-s="2317">2317 鴻海</button></div>
+    <div class="seg" id="spdSeg" role="group" aria-label="模擬速度"><button data-v="1" class="on">1×</button><button data-v="2">2×</button><button data-v="4">4×</button></div>
+    <button id="pause" class="btn">暫停</button>
+    <button id="conv" class="btn">紅漲綠跌</button>
+    <button id="tourBtn" class="btn pri">▶ 簡報導覽</button>
+    <button id="fs" class="btn">全螢幕</button>
+  </div>
+  <div class="meta"><span class="live"><i></i><span id="liveTxt">即時模擬中</span></span><span class="badge">SIMULATION · 模擬資料</span><span class="clock num" id="clock">--:--:--</span></div>
+</header>
+
+<div class="kpis" id="kpis"></div>
+
+<main class="grid">
+  <section class="p a-candle" id="pCandle">
+    <h3><span class="l">K 線與 AI 訊號 · <span id="symName">2330 台積電</span></span><span class="t num" id="sig">—</span></h3>
+    <div class="legend"><span><i style="background:var(--yellow)"></i>MA10</span><span><i style="background:var(--violet)"></i>MA30</span><span><i class="bb"></i>布林通道 (20, 2σ)</span><span><i class="cone"></i>AI 預測區間 50% / 90%</span><span>▲▼ 集成模型訊號</span><span>移動游標看明細</span></div>
+    <div class="fig cand"><canvas id="candle" aria-label="K 線圖"></canvas></div>
+  </section>
+  <div class="a-side">
+    <section class="p" id="pCons">
+      <h3><span class="l">多代理人共識</span><span class="t">5 AGENTS · 加權集成</span></h3>
+      <div class="cons">
+        <div><div class="fig g1"><canvas id="gauge"></canvas></div><div class="read"><div class="big num" id="prob">--</div><div class="lbl">AI 綜合多頭機率</div><div class="chip" id="sigChip">FLAT</div></div></div>
+        <div class="fig rd"><canvas id="radar"></canvas></div>
+      </div>
+    </section>
+    <section class="p" id="pIns">
+      <h3><span class="l">AI 分析師洞察</span><span class="t">模擬推論 · <span class="num" id="insTime">--</span></span></h3>
+      <div class="ins"><p id="insT"></p><span class="caret"></span><div class="tags" id="tags"></div></div>
+    </section>
+  </div>
+
+  <section class="p a-nn" id="pNN"><h3><span class="l">集成決策網路</span><span class="t num" id="ens">—</span></h3><div class="fig nn"><canvas id="nn"></canvas></div></section>
+  <section class="p a-heat" id="pHeat"><h3><span class="l">產業情緒熱力圖</span><span class="t">LLM 情緒分數</span></h3><div class="tree" id="heat"></div></section>
+  <section class="p a-flow" id="pFlow"><h3><span class="l">AI 資金配置流向</span><span class="t">每 5 秒再平衡</span></h3><div class="fig sk"><canvas id="sankey"></canvas></div></section>
+
+  <section class="p a-risk" id="pRisk"><h3><span class="l">風險監控</span><span class="t">滾動 120 期</span></h3>
+    <div class="risk" id="risk"></div>
+    <div class="legend"><span><i style="background:var(--cyan)"></i>AI 策略淨值</span><span><i style="background:#8aa0b8"></i>大盤</span><span><i style="background:var(--red);opacity:.6"></i>回撤</span></div>
+    <div class="fig eq"><canvas id="equity"></canvas></div></section>
+  <section class="p a-news" id="pNews"><h3><span class="l">新聞情緒即時解析</span><span class="t">LLM · 繁中</span></h3><div class="news" id="news"></div></section>
+  <section class="p a-ob" id="pOB"><h3><span class="l">委託簿 · <span id="obSym">2330</span></span><span class="t">五檔以上深度</span></h3><div class="ob" id="ob"></div><div class="fig dp"><canvas id="depth"></canvas></div></section>
+  <section class="p a-log" id="pLog"><h3><span class="l">代理人決策紀錄</span><span class="t">可追溯 · STDOUT</span></h3><div class="log num" id="log"></div></section>
+</main>
+
+<div class="tape num"><div id="tape"></div></div>
+<footer>
+本頁為「AI 應用於管理」計畫之教學展示成果。系統以多代理人（情緒、動能、總經、籌碼、風控）架構，示範 AI 如何整合非結構化新聞與市場資料，形成可解釋的投資決策支援流程。<br>
+<b>所有價格、新聞、訊號與洞察文字皆為瀏覽器端即時模擬生成，不連接任何交易所或資料庫，不構成投資建議。</b> 版本 v2 · 2026 年 12 月。
+</footer>
+
+<div class="spot" id="spot"></div>
+<div class="cap" id="cap" role="dialog" aria-live="polite">
+  <div class="n num" id="capN"></div><h4 id="capH"></h4><p id="capP"></p>
+  <div class="bt"><div class="dots" id="capDots"></div><button class="btn" id="capPrev">上一步</button><button class="btn pri" id="capNext">下一步</button><button class="btn" id="capX">結束</button></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={cyan:'#3fd4ff',orange:'#ff9a2e',green:'#2ee68a',red:'#ff4d5e',yellow:'#ffd23f',violet:'#a68bff',dim:'#7d8ca3',line:'#1b2535',txt:'#d3dceb',grey:'#8aa0b8'};
+let west=false;
+const UP=()=>west?C.green:C.red,DN=()=>west?C.red:C.green;
+const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const fmt=(v,f)=>v.toLocaleString('en-US',{minimumFractionDigits:f,maximumFractionDigits:f});
+const hms=()=>new Date().toLocaleTimeString('zh-TW',{hour12:false});
+function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);cv._w=r.width;cv._h=r.height;cv._g=g;return g}
+const canvases=['candle','gauge','radar','nn','sankey','equity','depth'].map($);
+const ro=new ResizeObserver(es=>es.forEach(e=>{const cv=e.target.querySelector('canvas');if(cv)fit(cv);if(cv&&cv.id==='equity')drawEquity();if(cv&&cv.id==='depth')drawOB()}));
+canvases.forEach(cv=>{fit(cv);ro.observe(cv.parentElement)});
+
+// ---------- simulation clock (speed + pause) ----------
+let speed=1,paused=false,simT=0,lastRT=performance.now();
+const jobs=[];const every=(ms,fn)=>jobs.push({ms,fn,next:ms});
+function runJobs(){for(const j of jobs){let k=0;while(simT>=j.next&&k<4){j.fn();j.next+=j.ms;k++}if(simT>j.next)j.next=simT+j.ms}}
+
+// ---------- markets ----------
+const SYM={'2330':{n:'台積電',p:1085,s:1.1},'2454':{n:'聯發科',p:1385,s:1.6},'2317':{n:'鴻海',p:212,s:.28}};
+function makeMkt(code){const o=SYM[code];let price=o.p;const bars=[];
+ for(let i=0;i<110;i++){const op=price;let h=op,l=op;for(let j=0;j<12;j++){price+=gauss()*o.s;h=Math.max(h,price);l=Math.min(l,price)}bars.push({o:op,h,l,c:price,v:rnd(300,1500)})}
+ return{code,bars,base:0,cur:{o:price,h:price,l:price,c:price,v:0},price,marks:[],open:o.p}}
+const MK={};let sym='2330';MK[sym]=makeMkt(sym);
+const M=()=>MK[sym];
+const S={aiProb:.55,aiD:.55,signal:0,sentiment:.1,ag:[0,0,0,0,0],agT:[0,0,0,0,0],newsN:0,vol:20};
+const AG=[{n:'情緒',c:C.cyan},{n:'動能',c:C.yellow},{n:'總經',c:C.violet},{n:'籌碼',c:C.orange},{n:'風控',c:C.green}];
+const W8=[.3,.25,.15,.15,.15];
+function maOf(m,k){const a=[...m.bars,m.cur];if(a.length<k)return m.price;let s=0;for(let j=1;j<=k;j++)s+=a[a.length-j].c;return s/k}
+every(250,()=>{const m=M(),s=SYM[m.code].s;m.price+=gauss()*s*.9+S.signal*s*.22;m.price=Math.max(m.open*.7,m.price);const c=m.cur;c.c=m.price;c.h=Math.max(c.h,m.price);c.l=Math.min(c.l,m.price);c.v+=rnd(20,120)});
+every(3000,()=>{const m=M();m.bars.push(m.cur);if(m.bars.length>240){m.bars.shift();m.base++}m.cur={o:m.price,h:m.price,l:m.price,c:m.price,v:0}});
+
+// ---------- KPI tiles ----------
+const K=[{k:'加權指數',v:23480,s:6,f:0},{k:'',v:0,s:0,f:1},{k:'BTC / USD',v:98650,s:45,f:0},{k:'USD / TWD',v:31.42,s:.006,f:3},{k:'VIX 恐慌指數',v:17.8,s:.06,f:2},{k:'AI 信心指數',v:55,s:0,f:1}];
+K.forEach(o=>{o.o=o.v;o.h=[]});
+$('kpis').innerHTML=K.map((o,i)=>`<div class="kpi" id="kp${i}"><div class="k">${o.k}</div><div class="row"><div class="v num">-</div><div class="d num">-</div></div><canvas></canvas></div>`).join('');
+function setSymKpi(){const m=M();K[1].k=`${m.code} ${SYM[m.code].n}`;K[1].o=m.open;K[1].v=m.price;K[1].h=[];$('kp1').querySelector('.k').textContent=K[1].k}
+function spark(cv,h,up){const r=cv.getBoundingClientRect();if(!r.width)return;if(cv._w!==r.width)fit(cv);const g=cv._g,W=cv._w,H=cv._h;g.clearRect(0,0,W,H);if(h.length<2)return;
+ const mn=Math.min(...h),mx=Math.max(...h),col=up?UP():DN(),X=i=>i/(h.length-1)*W,Y=v=>2+(mx-v)/((mx-mn)||1)*(H-4);
+ g.beginPath();h.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.strokeStyle=col;g.lineWidth=1.4;g.stroke();
+ g.lineTo(W,H);g.lineTo(0,H);const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,rgba(col,.3));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fill()}
+function drawK(){K.forEach((o,i)=>{const e=$('kp'+i),ch=o.v-o.o,pc=ch/o.o*100;
+ e.querySelector('.v').textContent=fmt(o.v,o.f);const d=e.querySelector('.d');d.textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(pc).toFixed(2)+'%';d.className='d num '+(ch>=0?'up':'dn');
+ spark(e.querySelector('canvas'),o.h,ch>=0)})}
+function stepK(flash){K.forEach((o,i)=>{const p=o.v;
+ if(i===1)o.v=M().price;else if(i===5)o.v=S.aiProb*100;else o.v=Math.max(.01,o.v+gauss()*o.s+(i===0?S.signal*1.6:0));
+ o.h.push(o.v);if(o.h.length>48)o.h.shift();
+ if(flash&&Math.random()<.5&&o.v!==p){const e=$('kp'+i);e.classList.remove('flashUp','flashDn');void e.offsetWidth;e.classList.add(o.v>p?'flashUp':'flashDn')}})}
+every(700,()=>{stepK(true);drawK()});
+
+// ---------- agents & ensemble ----------
+function stepAgents(){const m=M();const ma10=maOf(m,10),ma30=maOf(m,30);
+ S.agT[0]=clamp(S.sentiment*1.8,-1,1);
+ S.agT[1]=clamp((ma10-ma30)/ma30*350,-1,1);
+ S.agT[2]=clamp(S.agT[2]*.88+gauss()*.22,-1,1);
+ S.agT[3]=clamp(S.agT[3]*.85+gauss()*.25+S.signal*.05,-1,1);
+ S.agT[4]=clamp(-(S.vol-22)/14,-1,1);
+ const ens=S.agT.reduce((a,v,i)=>a+v*W8[i],0);
+ const target=clamp(.5+ens*.45+gauss()*.04,.04,.96);S.aiProb+=(target-S.aiProb)*.6;
+ const ns=S.aiProb>.62?1:S.aiProb<.38?-1:0;
+ if(ns!==S.signal&&ns!==0){m.marks.push({abs:m.base+m.bars.length,buy:ns>0});if(m.marks.length>40)m.marks.shift();log('ENSEMBLE',`${ns>0?'BUY':'SELL'} ${m.code} P(up)=${S.aiProb.toFixed(3)} → 示範下單佇列`,ns>0?UP():DN())}
+ S.signal=ns;
+ const txt=ns>0?'LONG':ns<0?'SHORT':'FLAT',col=ns>0?UP():ns<0?DN():C.dim;
+ $('sig').innerHTML=`訊號 <b style="color:${col}">${txt}</b>`;
+ const chip=$('sigChip');chip.textContent=ns>0?'偏多 · LONG':ns<0?'偏空 · SHORT':'中性 · FLAT';chip.style.color=col;
+ $('ens').textContent=`P(上漲) ${(S.aiProb*100).toFixed(1)}%`}
+every(2000,stepAgents);
+
+// ---------- candles ----------
+const cvC=$('candle');let mouse=null;
+cvC.addEventListener('pointermove',e=>{const r=cvC.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top}});
+cvC.addEventListener('pointerleave',()=>mouse=null);
+function drawCandle(){const g=cvC._g,W=cvC._w,H=cvC._h;if(!g||W<50)return;g.clearRect(0,0,W,H);
+ const m=M(),all=[...m.bars,m.cur],closes=all.map(b=>b.c),axis=58,fc=Math.round(clamp(W*.16,60,150)),plotW=W-axis-fc,top=16,ch=H*.77;
+ const n=Math.min(all.length,Math.max(12,Math.floor(plotW/(W<520?6:9)))),off=all.length-n,B=all.slice(-n),bw=plotW/n;
+ const maAt=(gi,k)=>{if(gi<k-1)return null;let s=0;for(let j=0;j<k;j++)s+=closes[gi-j];return s/k};
+ const sdAt=(gi,k,mu)=>{let s=0;for(let j=0;j<k;j++)s+=(closes[gi-j]-mu)**2;return Math.sqrt(s/k)};
+ const sig=SYM[m.code].s*3.1,steps=10,drift=(S.aiD-.5)*sig*.9;
+ const F=[];for(let k=0;k<=steps;k++)F.push({m:m.price+drift*k,a:sig*Math.sqrt(k)*.67,b:sig*Math.sqrt(k)*1.64});
+ let hi=-1e9,lo=1e9,vm=1;B.forEach((b,i)=>{hi=Math.max(hi,b.h);lo=Math.min(lo,b.l);vm=Math.max(vm,b.v);const mu=maAt(off+i,20);if(mu!=null){const sd=sdAt(off+i,20,mu);hi=Math.max(hi,mu+2*sd);lo=Math.min(lo,mu-2*sd)}});
+ F.forEach(p=>{hi=Math.max(hi,p.m+p.b);lo=Math.min(lo,p.m-p.b)});
+ const rg=(hi-lo)||1;hi+=rg*.04;lo-=rg*.04;
+ const y=p=>top+(hi-p)/(hi-lo)*(ch-top),xOf=i=>i*bw+bw/2;
+ g.font='11px JetBrains Mono';g.lineWidth=1;
+ for(let i=0;i<=5;i++){const p=lo+(hi-lo)*i/5,yy=y(p);g.strokeStyle='rgba(27,37,53,.9)';g.beginPath();g.moveTo(0,yy);g.lineTo(W-axis,yy);g.stroke();g.fillStyle=C.dim;g.fillText(p.toFixed(1),W-axis+6,yy+4)}
+ // forecast zone
+ g.fillStyle='rgba(166,139,255,.05)';g.fillRect(plotW,0,fc,H);g.setLineDash([2,4]);g.strokeStyle='rgba(166,139,255,.45)';g.beginPath();g.moveTo(plotW,0);g.lineTo(plotW,H);g.stroke();g.setLineDash([]);
+ g.fillStyle='rgba(166,139,255,.85)';g.font='11px Noto Sans TC';g.fillText('AI 預測',plotW+6,H-6);
+ // bollinger
+ const bu=[],bl=[];B.forEach((b,i)=>{const mu=maAt(off+i,20);if(mu==null)return;const sd=sdAt(off+i,20,mu);bu.push([xOf(i),y(mu+2*sd)]);bl.push([xOf(i),y(mu-2*sd)])});
+ if(bu.length>1){g.beginPath();bu.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));for(let i=bl.length-1;i>=0;i--)g.lineTo(bl[i][0],bl[i][1]);g.closePath();g.fillStyle='rgba(63,212,255,.06)';g.fill();
+  g.strokeStyle='rgba(63,212,255,.38)';[bu,bl].forEach(a=>{g.beginPath();a.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()})}
+ // candles + volume
+ const up=UP(),dn=DN(),vb=H-ch-14;
+ B.forEach((b,i)=>{const x=xOf(i),col=b.c>=b.o?up:dn;g.strokeStyle=col;g.fillStyle=col;g.beginPath();g.moveTo(x,y(b.h));g.lineTo(x,y(b.l));g.stroke();
+  const t=Math.min(y(b.o),y(b.c));g.fillRect(x-bw*.33,t,bw*.66,Math.max(1,Math.abs(y(b.o)-y(b.c))));
+  g.fillStyle=rgba(col,.32);const vh=b.v/vm*vb;g.fillRect(x-bw*.33,H-vh-2,bw*.66,vh)});
+ const ma=(k,col)=>{g.beginPath();g.strokeStyle=col;g.lineWidth=1.5;let st=0;B.forEach((b,i)=>{const v=maAt(off+i,k);if(v==null)return;st?g.lineTo(xOf(i),y(v)):(g.moveTo(xOf(i),y(v)),st=1)});g.stroke();g.lineWidth=1};
+ ma(10,C.yellow);ma(30,C.violet);
+ // signal markers
+ g.font='bold 10px JetBrains Mono';
+ m.marks.forEach(mk=>{const idx=mk.abs-m.base-off;if(idx<0||idx>=n)return;const x=xOf(idx),b=B[idx],col=mk.buy?up:dn,yy=mk.buy?y(b.l)+16:y(b.h)-16;
+  g.fillStyle=col;g.shadowColor=col;g.shadowBlur=10;g.beginPath();if(mk.buy){g.moveTo(x,yy-7);g.lineTo(x-6,yy+4);g.lineTo(x+6,yy+4)}else{g.moveTo(x,yy+7);g.lineTo(x-6,yy-4);g.lineTo(x+6,yy-4)}g.fill();g.shadowBlur=0;
+  g.textAlign='center';g.fillText(mk.buy?'AI 買':'AI 賣',x,mk.buy?yy+16:yy-9);g.textAlign='left'});
+ // forecast cone
+ const x0=xOf(n-1),fx=k=>x0+k*(W-axis-6-x0)/steps;
+ const band=(key,a)=>{g.beginPath();F.forEach((p,k)=>k?g.lineTo(fx(k),y(p.m+p[key])):g.moveTo(fx(k),y(p.m+p[key])));for(let k=steps;k>=0;k--)g.lineTo(fx(k),y(F[k].m-F[k][key]));g.closePath();
+  const gr=g.createLinearGradient(x0,0,W-axis,0);gr.addColorStop(0,`rgba(166,139,255,${a})`);gr.addColorStop(1,`rgba(166,139,255,${a*.35})`);g.fillStyle=gr;g.fill()};
+ band('b',.16);band('a',.3);
+ g.setLineDash([4,3]);g.strokeStyle=C.violet;g.lineWidth=1.5;g.beginPath();F.forEach((p,k)=>k?g.lineTo(fx(k),y(p.m)):g.moveTo(fx(k),y(p.m)));g.stroke();g.setLineDash([]);g.lineWidth=1;
+ const end=F[steps];g.fillStyle=C.violet;g.beginPath();g.arc(fx(steps),y(end.m),3.5,0,7);g.fill();
+ // last price
+ const ly=y(m.price);g.setLineDash([3,3]);g.strokeStyle=C.yellow;g.beginPath();g.moveTo(0,ly);g.lineTo(W-axis,ly);g.stroke();g.setLineDash([]);
+ g.fillStyle=C.yellow;g.fillRect(W-axis,ly-9,axis,18);g.fillStyle='#000';g.font='bold 11px JetBrains Mono';g.fillText(m.price.toFixed(1),W-axis+4,ly+4);
+ // crosshair
+ if(mouse&&mouse.x<plotW&&mouse.y>0&&mouse.y<H){const idx=clamp(Math.floor(mouse.x/bw),0,n-1),b=B[idx],x=xOf(idx);
+  g.strokeStyle='rgba(255,255,255,.35)';g.setLineDash([2,3]);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.moveTo(0,mouse.y);g.lineTo(W-axis,mouse.y);g.stroke();g.setLineDash([]);
+  if(mouse.y<ch){const pv=hi-(mouse.y-top)/(ch-top)*(hi-lo);g.fillStyle='#2a3a52';g.fillRect(W-axis,mouse.y-9,axis,18);g.fillStyle='#fff';g.font='11px JetBrains Mono';g.fillText(pv.toFixed(1),W-axis+4,mouse.y+4)}
+  const chg=(b.c-b.o)/b.o*100,ago=n-1-idx,rows=[[ago?`${ago} 根前`:'目前 K 棒',''],['開',b.o.toFixed(1)],['高',b.h.toFixed(1)],['低',b.l.toFixed(1)],['收',b.c.toFixed(1)],['量',Math.round(b.v)+' 張'],['漲跌',(chg>=0?'+':'')+chg.toFixed(2)+'%']];
+  const bwid=136,bh=rows.length*17+12;let bx=x+14,by=Math.max(6,Math.min(mouse.y-bh/2,H-bh-6));if(bx+bwid>plotW)bx=x-14-bwid;
+  g.fillStyle='rgba(8,13,22,.94)';g.strokeStyle=C.line;g.fillRect(bx,by,bwid,bh);g.strokeRect(bx+.5,by+.5,bwid-1,bh-1);
+  rows.forEach((r,i)=>{g.font=i?'12px Noto Sans TC':'bold 12px Noto Sans TC';g.fillStyle=i?C.dim:'#fff';g.fillText(r[0],bx+10,by+20+i*17);g.font='12px JetBrains Mono';g.fillStyle=i===6?(chg>=0?up:dn):'#fff';g.textAlign='right';g.fillText(r[1],bx+bwid-10,by+20+i*17);g.textAlign='left'})}
+}
+
+// ---------- gauge + radar ----------
+function drawGauge(){const cv=$('gauge'),g=cv._g,W=cv._w,H=cv._h;if(!g)return;g.clearRect(0,0,W,H);
+ const R=Math.min(W*.4,H*.82),cx=W/2,cy=H-8,lw=R*.15;
+ g.lineCap='round';g.lineWidth=lw;g.strokeStyle='#162133';g.beginPath();g.arc(cx,cy,R,Math.PI,2*Math.PI);g.stroke();
+ const gr=g.createLinearGradient(cx-R,0,cx+R,0);gr.addColorStop(0,DN());gr.addColorStop(.5,C.yellow);gr.addColorStop(1,UP());
+ g.strokeStyle=gr;g.beginPath();g.arc(cx,cy,R,Math.PI,Math.PI+Math.max(.01,S.aiD)*Math.PI);g.stroke();g.lineCap='butt';
+ for(let i=0;i<=10;i++){const a=Math.PI+i/10*Math.PI,r1=R-lw*.9,r2=R-lw*(i%5?1.35:1.7);g.strokeStyle='rgba(211,220,235,.4)';g.lineWidth=1;g.beginPath();g.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);g.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);g.stroke()}
+ const a=Math.PI+S.aiD*Math.PI;g.strokeStyle='#fff';g.lineWidth=2.5;g.shadowColor='#fff';g.shadowBlur=8;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*R*.72,cy+Math.sin(a)*R*.72);g.stroke();g.shadowBlur=0;
+ g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,5,0,7);g.fill();g.lineWidth=1}
+function drawRadar(){const cv=$('radar'),g=cv._g,W=cv._w,H=cv._h;if(!g)return;g.clearRect(0,0,W,H);
+ const cx=W/2,cy=H/2+4,R=Math.min(W/2-34,H/2-26),ang=i=>-Math.PI/2+i*2*Math.PI/5,pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
+ g.lineWidth=1;for(let k=1;k<=4;k++){g.beginPath();for(let i=0;i<5;i++){const p=pt(i,R*k/4);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.closePath();g.strokeStyle=k===2?'rgba(125,140,163,.45)':'rgba(42,58,82,.8)';g.stroke()}
+ for(let i=0;i<5;i++){const p=pt(i,R);g.beginPath();g.moveTo(cx,cy);g.lineTo(p[0],p[1]);g.strokeStyle='rgba(42,58,82,.8)';g.stroke()}
+ g.beginPath();S.ag.forEach((v,i)=>{const p=pt(i,R*(v+1)/2);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();
+ const gr=g.createRadialGradient(cx,cy,0,cx,cy,R);gr.addColorStop(0,'rgba(63,212,255,.08)');gr.addColorStop(1,'rgba(63,212,255,.32)');g.fillStyle=gr;g.fill();g.strokeStyle=C.cyan;g.lineWidth=1.6;g.stroke();g.lineWidth=1;
+ S.ag.forEach((v,i)=>{const p=pt(i,R*(v+1)/2);g.fillStyle=AG[i].c;g.shadowColor=AG[i].c;g.shadowBlur=8;g.beginPath();g.arc(p[0],p[1],3.5,0,7);g.fill();g.shadowBlur=0;
+  const q=pt(i,R+16),c=Math.cos(ang(i));g.textAlign=Math.abs(c)<.2?'center':c>0?'left':'right';g.font='12px Noto Sans TC';g.fillStyle='#e6edf7';g.fillText(AG[i].n,q[0],q[1]+(i===0?-4:4));
+  g.font='11px JetBrains Mono';g.fillStyle=v>=0?UP():DN();g.fillText((v>=0?'+':'')+v.toFixed(2),q[0],q[1]+(i===0?-4:4)+13)});g.textAlign='left'}
+
+// ---------- AI insight (typewriter) ----------
+let typing='',typed=0;
+function newInsight(){const m=M(),o=SYM[m.code],p=S.aiProb*100,mom=maOf(m,10)>maOf(m,30),s=S.sentiment,v=S.vol;
+ const view=S.signal>0?'偏多，示範性建議分批加碼':S.signal<0?'偏空，示範性建議降低部位':'中性，維持觀望';
+ typing=`${m.code} ${o.n} 現價 ${fmt(m.price,1)}，AI 綜合多頭機率 ${p.toFixed(1)}%。情緒代理人已解析 ${S.newsN} 則新聞，情緒指數 ${(s>=0?'+':'')+s.toFixed(2)}，${s>.05?'市場氣氛偏樂觀':s<-.05?'市場氣氛轉趨保守':'市場氣氛中性'}。動能代理人看到 10 期均線${mom?'位於':'低於'} 30 期均線，${mom?'短線動能延續':'短線動能轉弱'}。風控代理人估計年化波動 ${v.toFixed(1)}%，${v>28?'建議收緊停損':'風險仍在可承受範圍'}。綜合判斷：${view}。`;
+ typed=RM?typing.length:0;$('insT').textContent=typing.slice(0,typed);$('insTime').textContent=hms();
+ const strongest=S.agT.map((x,i)=>[Math.abs(x),i]).sort((a,b)=>b[0]-a[0])[0][1];
+ $('tags').innerHTML=[`主導因子：${AG[strongest].n}`,`情緒 ${(s>=0?'+':'')+s.toFixed(2)}`,`波動 ${v.toFixed(1)}%`,`信心 ${p.toFixed(0)}%`].map(t=>`<span>${t}</span>`).join('')}
+every(12000,newInsight);
+
+// ---------- neural ensemble ----------
+const cvN=$('nn');
+const inputs=['新聞情緒','價格動能','總經環境','法人籌碼','波動風險','成交量'];
+const inCols=[C.cyan,C.yellow,C.violet,C.orange,C.green,C.red];
+const SP=[],CORE=[],NS=240,NC=130;
+for(let i=0;i<NS;i++){const yy=1-2*(i+.5)/NS,r=Math.sqrt(1-yy*yy),t=i*2.39996;SP.push([Math.cos(t)*r,yy,Math.sin(t)*r])}
+for(let i=0;i<NC;i++){const yy=1-2*(i+.5)/NC,r=Math.sqrt(1-yy*yy),t=i*2.39996;CORE.push([Math.cos(t)*r,yy,Math.sin(t)*r])}
+const EDGES=[];SP.forEach((p,i)=>{const d=SP.map((q,j)=>[j,(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2]).sort((a,b)=>a[1]-b[1]);for(let k=1;k<=3;k++)if(i<d[k][0])EDGES.push([i,d[k][0]])});
+const pulses=[];let rot=0,volIn=.5;
+function bez(p0,p1,p2,p3,t){const u=1-t;return[u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]]}
+function drawNN(dt){const g=cvN._g,W=cvN._w,H=cvN._h;if(!g||W<50)return;g.clearRect(0,0,W,H);rot+=.004*dt;
+ const bx=clamp(W*.15,66,96),iy=inputs.map((_,i)=>H*.1+i*(H*.8)/(inputs.length-1)),sx=bx+W*.13,spine=[];for(let i=0;i<9;i++)spine.push(H*.1+i*H*.8/8);
+ const ring={x:sx+W*.15,y:H/2},sph={x:W*.78,y:H/2,r:Math.min(H*.42,W*.19)};
+ volIn=clamp(volIn+gauss()*.01,0,1);const inVals=[...S.ag.map(v=>(v+1)/2),volIn];
+ const curves=[];
+ iy.forEach((yy,i)=>spine.forEach((sy,j)=>{if((i+j)%2&&j%3)return;curves.push({p:[[bx+4,yy],[bx+W*.06,yy],[sx-W*.06,sy],[sx,sy]],c:inCols[i]})}));
+ spine.forEach((sy,j)=>curves.push({p:[[sx,sy],[sx+W*.07,sy],[ring.x-W*.06,ring.y],[ring.x-24,ring.y]],c:j%2?C.orange:C.cyan}));
+ g.lineWidth=1;curves.forEach(cu=>{g.strokeStyle=cu.c;g.globalAlpha=.2;g.beginPath();g.moveTo(cu.p[0][0],cu.p[0][1]);g.bezierCurveTo(cu.p[1][0],cu.p[1][1],cu.p[2][0],cu.p[2][1],cu.p[3][0],cu.p[3][1]);g.stroke()});g.globalAlpha=1;
+ if(!paused&&Math.random()<.55*Math.min(dt,3))pulses.push({cu:pick(curves),t:0,s:rnd(.008,.02)});
+ for(let k=pulses.length-1;k>=0;k--){const pu=pulses[k];pu.t+=pu.s*dt;if(pu.t>1){pulses.splice(k,1);continue}const q=bez(...pu.cu.p,pu.t);g.fillStyle=pu.cu.c;g.shadowColor=pu.cu.c;g.shadowBlur=10;g.beginPath();g.arc(q[0],q[1],2.3,0,7);g.fill();g.shadowBlur=0}
+ g.font='12px Noto Sans TC';iy.forEach((yy,i)=>{g.fillStyle='#0b111b';g.strokeStyle=inCols[i];g.fillRect(4,yy-13,bx,26);g.strokeRect(4.5,yy-12.5,bx-1,25);
+  g.fillStyle=inCols[i];g.fillRect(5,yy+9,(bx-2)*inVals[i],3);g.fillStyle='#e6edf7';g.fillText(inputs[i],10,yy+4)});
+ g.strokeStyle=C.cyan;g.globalAlpha=.6;g.beginPath();g.moveTo(sx,H*.05);g.lineTo(sx,H*.95);g.stroke();g.globalAlpha=1;
+ spine.forEach((sy,j)=>{const on=Math.sin(performance.now()/400+j)>0;g.fillStyle=j%2?C.orange:C.cyan;g.shadowColor=g.fillStyle;g.shadowBlur=on?14:4;g.beginPath();g.arc(sx,sy,on?6:4,0,7);g.fill();g.shadowBlur=0});
+ const R=22;g.lineWidth=5;g.strokeStyle='#1d2a3a';g.beginPath();g.arc(ring.x,ring.y,R,0,7);g.stroke();
+ g.strokeStyle=S.aiD>.5?C.orange:C.cyan;g.beginPath();g.arc(ring.x,ring.y,R,-Math.PI/2,-Math.PI/2+S.aiD*Math.PI*2);g.stroke();
+ g.fillStyle='#fff';g.font='bold 10px JetBrains Mono';g.textAlign='center';g.fillText((S.aiD*100).toFixed(0)+'%',ring.x,ring.y+4);g.textAlign='left';g.lineWidth=1;
+ for(let k=0;k<14;k++){const a=k/14*Math.PI*2+rot*3;g.strokeStyle=k%2?C.orange:C.cyan;g.globalAlpha=.22;g.beginPath();g.moveTo(ring.x+R,ring.y);g.quadraticCurveTo((ring.x+sph.x)/2,ring.y+Math.sin(a)*40,sph.x+Math.cos(a)*sph.r*.9,sph.y+Math.sin(a)*sph.r*.9);g.stroke()}g.globalAlpha=1;
+ const proj=(p,r,a,b)=>{const x1=p[0]*Math.cos(a)-p[2]*Math.sin(a),z1=p[0]*Math.sin(a)+p[2]*Math.cos(a),y1=p[1]*Math.cos(b)-z1*Math.sin(b),z2=p[1]*Math.sin(b)+z1*Math.cos(b);return[sph.x+x1*r,sph.y+y1*r,z2]};
+ const P=SP.map(p=>proj(p,sph.r,rot,.35));
+ g.lineWidth=.6;EDGES.forEach(([i,j])=>{const a=P[i],b=P[j];g.strokeStyle=`rgba(120,180,255,${.08+.25*(a[2]+1)/2})`;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()});g.lineWidth=1;
+ P.forEach((p,i)=>{const d=(p[2]+1)/2;g.fillStyle=i%9===0?`rgba(255,154,46,${.3+.7*d})`:`rgba(210,235,255,${.2+.8*d})`;g.beginPath();g.arc(p[0],p[1],.8+1.6*d,0,7);g.fill()});
+ const pl=1+.05*Math.sin(performance.now()/300);
+ CORE.map(p=>proj(p,sph.r*.55*pl,-rot*2,.2)).forEach(p=>{const d=(p[2]+1)/2;g.fillStyle=`rgba(255,154,46,${.25+.75*d})`;g.beginPath();g.arc(p[0],p[1],1+2.2*d,0,7);g.fill()});
+ g.fillStyle='rgba(166,139,255,.9)';g.font='11px Noto Sans TC';g.textAlign='center';g.fillText('集成核心',sph.x,sph.y+sph.r+16);g.fillText('特徵層',sx,H-4);g.textAlign='left'}
+
+// ---------- sector treemap ----------
+const sectors=[['半導體','w2 h2'],['AI 伺服器','w2'],['IC 設計',''],['電子代工',''],['金融',''],['航運',''],['鋼鐵',''],['塑化',''],['生技',''],['電信',''],['觀光',''],['營建','']];
+const hv=sectors.map(()=>rnd(-1,1));
+$('heat').innerHTML=sectors.map((s,i)=>`<div class="cell ${s[1]}" id="h${i}"><div class="n">${s[0]}</div><div class="x">0</div></div>`).join('');
+function drawHeat(){hv.forEach((v,i)=>{hv[i]=clamp(v*.9+gauss()*.12+S.sentiment*.08,-1,1);const e=$('h'+i),a=Math.min(1,Math.abs(hv[i])),col=hv[i]>=0?UP():DN();
+ e.style.background=`linear-gradient(160deg,${rgba(col,.2+.6*a)},${rgba(col,.08+.4*a)})`;const sc=(hv[i]>0?'+':'')+(hv[i]*100).toFixed(0);e.querySelector('.x').textContent=sc;e.title=`${sectors[i][0]}：情緒分數 ${sc}（模擬）`})}
+every(1200,drawHeat);
+
+// ---------- capital flow ----------
+const cvS=$('sankey');
+const src=[{n:'情緒訊號',c:C.cyan},{n:'動能訊號',c:C.yellow},{n:'總經訊號',c:C.violet}];
+const dst=[{n:'台股',c:C.orange},{n:'美股',c:C.cyan},{n:'債券',c:C.violet},{n:'加密資產',c:C.yellow},{n:'現金',c:C.grey}];
+let MX=src.map(()=>dst.map(()=>rnd(.2,1))),MT=MX.map(r=>r.slice());
+every(5000,()=>{MT=src.map(()=>dst.map(()=>Math.random()<.2?.05:rnd(.2,1.2)))});
+const flowP=[];
+function drawSankey(dt){const g=cvS._g,W=cvS._w,H=cvS._h;if(!g||W<50)return;g.clearRect(0,0,W,H);
+ if(!paused)MX=MX.map((r,i)=>r.map((v,j)=>v+(MT[i][j]-v)*.02*Math.min(dt,4)));
+ const tot=MX.flat().reduce((a,b)=>a+b,0),gap=8,x0=74,x1=W-86,nw=10;
+ const sH=MX.map(r=>r.reduce((a,b)=>a+b,0)),dH=dst.map((_,j)=>MX.reduce((a,r)=>a+r[j],0)),sc=(H-20-gap*(dst.length-1))/tot;
+ let yy=10;const sy=sH.map(h=>{const t=yy;yy+=h*sc+gap*((dst.length-1)/(src.length-1));return t});
+ yy=10;const dy=dH.map(h=>{const t=yy;yy+=h*sc+gap;return t});
+ const so=sy.slice(),dof=dy.slice(),links=[];
+ MX.forEach((r,i)=>r.forEach((v,j)=>{const h=v*sc;links.push({i,j,a:so[i],b:dof[j],h});so[i]+=h;dof[j]+=h}));
+ const xm=(x0+x1)/2;
+ links.forEach(l=>{const gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,src[l.i].c);gr.addColorStop(1,dst[l.j].c);g.fillStyle=gr;g.globalAlpha=.4;
+  g.beginPath();g.moveTo(x0+nw,l.a);g.bezierCurveTo(xm,l.a,xm,l.b,x1,l.b);g.lineTo(x1,l.b+l.h);g.bezierCurveTo(xm,l.b+l.h,xm,l.a+l.h,x0+nw,l.a+l.h);g.closePath();g.fill();g.globalAlpha=1;
+  if(!paused&&Math.random()<l.h/220*Math.min(dt,3))flowP.push({l,t:0,o:Math.random()})});
+ for(let k=flowP.length-1;k>=0;k--){const f=flowP[k];if(!paused)f.t+=.012*dt;if(f.t>1){flowP.splice(k,1);continue}const l=f.l,ya=l.a+l.h*f.o,yb=l.b+l.h*f.o,q=bez([x0+nw,ya],[xm,ya],[xm,yb],[x1,yb],f.t);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(q[0],q[1],2.2,1.6)}
+ g.font='12px Noto Sans TC';
+ src.forEach((s,i)=>{g.fillStyle=s.c;g.fillRect(x0,sy[i],nw,sH[i]*sc);g.fillStyle='#e6edf7';g.textAlign='right';g.fillText(s.n,x0-6,sy[i]+sH[i]*sc/2+4)});
+ dst.forEach((d,j)=>{g.fillStyle=d.c;g.fillRect(x1,dy[j],nw,dH[j]*sc);g.fillStyle='#e6edf7';g.textAlign='left';g.fillText(d.n,x1+nw+6,dy[j]+dH[j]*sc/2);g.fillStyle=C.dim;g.font='11px JetBrains Mono';g.fillText((dH[j]/tot*100).toFixed(0)+'%',x1+nw+6,dy[j]+dH[j]*sc/2+13);g.font='12px Noto Sans TC'});g.textAlign='left'}
+
+// ---------- risk ----------
+const eq=[100],bq=[100],rets=[];
+const RMX=[{k:'VaR 95%（單日）',c:C.red},{k:'最大回撤',c:C.orange},{k:'夏普比率（年化）',c:C.green},{k:'波動度（年化）',c:C.cyan}];
+$('risk').innerHTML=RMX.map((r,i)=>`<div class="rm"><div class="k">${r.k}</div><div class="v num" id="rv${i}">-</div><div class="bar"><i id="rb${i}" style="background:${r.c};width:0"></i></div></div>`).join('');
+function stepRisk(){const z=gauss(),r=.0004+S.signal*.0007+z*.005+gauss()*.003,rb=.0003+z*.006+gauss()*.002;
+ rets.push(r);if(rets.length>120)rets.shift();eq.push(eq[eq.length-1]*(1+r));bq.push(bq[bq.length-1]*(1+rb));if(eq.length>240){eq.shift();bq.shift()}
+ const mu=rets.reduce((a,b)=>a+b,0)/rets.length,sd=Math.sqrt(rets.reduce((a,b)=>a+(b-mu)**2,0)/rets.length)||1e-9;
+ const so=[...rets].sort((a,b)=>a-b),var95=-(so[Math.floor(so.length*.05)]||0);let pk=-1e9,mdd=0;eq.forEach(v=>{pk=Math.max(pk,v);mdd=Math.max(mdd,1-v/pk)});
+ S.vol=sd*Math.sqrt(252)*100;const shp=mu/sd*Math.sqrt(252);
+ [[var95*100,'%',var95/.02],[mdd*100,'%',mdd/.2],[shp,'',(shp+1)/4],[S.vol,'%',S.vol/40]].forEach(([v,u,w],i)=>{$('rv'+i).textContent=v.toFixed(2)+u;$('rb'+i).style.width=clamp(w,0,1)*100+'%'})}
+function drawEquity(){const cv=$('equity'),g=cv._g,W=cv._w,H=cv._h;if(!g||W<50)return;g.clearRect(0,0,W,H);
+ const mn=Math.min(...eq,...bq),mx=Math.max(...eq,...bq),dd=H*.22,top=8,bot=H-dd-6,X=i=>10+i/(eq.length-1)*(W-20),Y=v=>top+(mx-v)/((mx-mn)||1)*(bot-top);
+ g.beginPath();bq.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.strokeStyle=C.grey;g.globalAlpha=.7;g.lineWidth=1.2;g.stroke();g.globalAlpha=1;
+ const gr=g.createLinearGradient(0,top,0,bot);gr.addColorStop(0,'rgba(63,212,255,.32)');gr.addColorStop(1,'rgba(63,212,255,0)');
+ g.beginPath();eq.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.strokeStyle=C.cyan;g.lineWidth=1.8;g.stroke();g.lineTo(X(eq.length-1),bot);g.lineTo(X(0),bot);g.fillStyle=gr;g.fill();g.lineWidth=1;
+ let pk=-1e9;g.beginPath();g.moveTo(X(0),H-dd);eq.forEach((v,i)=>{pk=Math.max(pk,v);g.lineTo(X(i),H-dd+(1-v/pk)/.2*dd)});g.lineTo(X(eq.length-1),H-dd);g.closePath();g.fillStyle='rgba(255,77,94,.35)';g.fill();
+ g.strokeStyle=C.line;g.beginPath();g.moveTo(0,H-dd);g.lineTo(W,H-dd);g.stroke();
+ g.font='bold 12px JetBrains Mono';g.textAlign='right';g.fillStyle=C.cyan;g.fillText('策略 '+eq[eq.length-1].toFixed(2),W-12,top+12);g.fillStyle=C.grey;g.font='12px JetBrains Mono';g.fillText('大盤 '+bq[bq.length-1].toFixed(2),W-12,top+28);g.textAlign='left'}
+for(let i=0;i<160;i++)stepRisk();
+every(800,()=>{stepRisk();drawEquity()});
+
+// ---------- news ----------
+const firms=['台積電','聯發科','鴻海','廣達','台達電','長榮','國泰金','富邦金','日月光','聯電','緯創','中華電'];
+const pos=['法說會上調全年營收指引','外資連三日買超逾萬張','AI 伺服器訂單能見度延長至明年','獲美系大廠先進封裝新訂單','毛利率優於市場預期','月營收創同期新高'];
+const neg=['傳出客戶下修拉貨','外資調降目標價','匯損衝擊本季獲利','大股東申報轉讓持股','庫存去化不如預期','遭美國商務部列入審查'];
+const macro=[['Fed 官員暗示降息步調放緩',-.4],['美元指數走弱，新台幣升值',.3],['台股融資餘額創波段新高',-.2],['費半指數盤後上漲 1.8%',.6],['VIX 恐慌指數升至 22',-.6],['央行理監事會維持利率不變',.05],['中國 PMI 優於預期',.35]];
+const srcs=['鉅亨網','經濟日報','工商時報','Bloomberg','Reuters','MoneyDJ'];
+function addNews(){let h,s,tag;
+ if(Math.random()<.3){const mc=pick(macro);h=mc[0];s=clamp(mc[1]+gauss()*.1,-1,1);tag='總經'}
+ else{const f=pick(firms),p=Math.random()<.5+S.sentiment*.3;h=f+' '+pick(p?pos:neg);s=clamp((p?1:-1)*rnd(.35,.95),-1,1);tag=f}
+ S.sentiment=S.sentiment*.85+s*.15;S.newsN++;
+ const d=document.createElement('div');d.className='ni'+(Math.abs(s)>.8?' hot':'');const col=s>=0?UP():DN(),w=Math.abs(s)*50;
+ d.innerHTML=`<div class="meta2"><span>${hms()} · ${pick(srcs)}</span><span class="num" style="color:${col}">情緒 ${(s>0?'+':'')+s.toFixed(2)}</span></div><div class="hd">${Math.abs(s)>.8?'<span class="tg">重大</span>':''}${h}</div><div class="sbar"><i style="left:${s>=0?50:50-w}%;width:${w}%;background:${col}"></i><i style="left:50%;width:1px;background:#3a475a"></i></div>`;
+ const box=$('news');box.prepend(d);while(box.children.length>12)box.lastChild.remove();
+ log('SENTIMENT',`${tag} score=${s.toFixed(2)} → EMA ${S.sentiment.toFixed(3)}`,s>=0?UP():DN())}
+every(2600,addNews);
+
+// ---------- order book + depth ----------
+let book={asks:[],bids:[]};
+function stepOB(){const m=M(),tick=m.price>1000?5:m.price>500?1:.5,mid=Math.round(m.price/tick)*tick;
+ book.asks=[];book.bids=[];for(let i=1;i<=6;i++){book.asks.push([mid+i*tick,Math.floor(rnd(20,900))]);book.bids.push([mid-i*tick,Math.floor(rnd(20,900))])}book.mid=m.price;drawOB()}
+function drawOB(){if(!book.asks.length)return;const mx=Math.max(...book.asks.map(a=>a[1]),...book.bids.map(b=>b[1])),dec=M().price>500?0:1;let h='<div class="obr" style="color:#7d8ca3"><span>價格</span><span>張數</span><span>累計</span></div>',cum=0;
+ const askRows=[];book.asks.forEach(([p,q])=>{cum+=q;askRows.push(`<div class="obr"><i style="width:${q/mx*100}%;background:var(--dn)"></i><span class="dn">${p.toFixed(dec)}</span><span>${q}</span><span>${cum}</span></div>`)});
+ h+=askRows.reverse().join('');h+=`<div class="mid ${S.signal>=0?'up':'dn'}">${book.mid.toFixed(1)} ${S.signal>=0?'▲':'▼'}</div>`;cum=0;
+ book.bids.forEach(([p,q])=>{cum+=q;h+=`<div class="obr"><i style="width:${q/mx*100}%;background:var(--up)"></i><span class="up">${p.toFixed(dec)}</span><span>${q}</span><span>${cum}</span></div>`});
+ $('ob').innerHTML=h;
+ const cv=$('depth'),g=cv._g,W=cv._w,H=cv._h;if(!g||W<50)return;g.clearRect(0,0,W,H);
+ const lo=book.bids[book.bids.length-1][0],hi=book.asks[book.asks.length-1][0],X=p=>8+(p-lo)/(hi-lo)*(W-16);
+ let tb=0,ta=0;const cb=book.bids.map(([p,q])=>[p,tb+=q]),ca=book.asks.map(([p,q])=>[p,ta+=q]),top=Math.max(tb,ta),Y=v=>H-6-v/top*(H-14);
+ const area=(arr,col)=>{g.beginPath();g.moveTo(X(arr[0][0]),H-6);arr.forEach(([p,v],i)=>{g.lineTo(X(p),Y(i?arr[i-1][1]:0));g.lineTo(X(p),Y(v))});g.lineTo(X(arr[arr.length-1][0]),H-6);g.closePath();g.fillStyle=rgba(col,.25);g.fill();g.strokeStyle=col;g.stroke()};
+ area(cb,UP());area(ca,DN());g.fillStyle=C.dim;g.font='11px Noto Sans TC';g.fillText('委買深度',10,14);g.textAlign='right';g.fillText('委賣深度',W-10,14);g.textAlign='left'}
+every(600,stepOB);
+
+// ---------- agent log ----------
+function log(agent,msg,col){const d=document.createElement('div');d.innerHTML=`<span class="ts">[${hms()}]</span> <span style="color:${col}">${agent.padEnd(10,' ')}</span> ${msg}`;const b=$('log');b.prepend(d);while(b.children.length>16)b.lastChild.remove()}
+const agentMsgs=[
+ ()=>['MOMENTUM',`${M().code} RSI14=${rnd(30,75).toFixed(1)} MACD hist=${gauss().toFixed(2)} score=${S.agT[1].toFixed(2)}`,C.yellow],
+ ()=>['MACRO',`US10Y=${rnd(4,4.5).toFixed(2)}% DXY=${rnd(102,106).toFixed(2)} regime=${S.agT[2]>.2?'RISK-ON':S.agT[2]<-.2?'RISK-OFF':'NEUTRAL'}`,C.violet],
+ ()=>['FLOW',`外資=${(gauss()*80).toFixed(0)} 億 投信=${(gauss()*15).toFixed(0)} 億 score=${S.agT[3].toFixed(2)}`,C.orange],
+ ()=>['RISK',`σ年化=${S.vol.toFixed(1)}% β=${rnd(.8,1.2).toFixed(2)} gross=${rnd(80,140).toFixed(0)}% ✓ 於限額內`,C.green],
+ ()=>['LLM',`摘要 ${Math.floor(rnd(12,60))} 則新聞 · tokens=${Math.floor(rnd(8e3,4e4))}`,C.cyan]];
+every(1500,()=>{const r=pick(agentMsgs)();log(r[0],r[1],r[2])});
+
+// ---------- tape ----------
+const tapeSyms=[['2317 鴻海',212],['2454 聯發科',1385],['2382 廣達',298],['2308 台達電',412],['2603 長榮',198],['2882 國泰金',68.4],['2881 富邦金',92.1],['NVDA',178.2],['AAPL',241.5],['ETH',3420],['SOL',212],['GOLD',2690]];
+function drawTape(){$('tape').innerHTML=tapeSyms.map(s=>{const c=gauss()*1.4;return `<span>${s[0]} <b style="color:#fff">${(s[1]*(1+c/100)).toFixed(2)}</b> <span class="${c>=0?'up':'dn'}">${c>=0?'▲':'▼'}${Math.abs(c).toFixed(2)}%</span></span>`}).join('')}
+every(60000,drawTape);
+
+// ---------- controls ----------
+document.querySelectorAll('#symSeg button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('#symSeg button').forEach(x=>x.classList.toggle('on',x===b));sym=b.dataset.s;if(!MK[sym])MK[sym]=makeMkt(sym);
+ $('symName').textContent=`${sym} ${SYM[sym].n}`;$('obSym').textContent=sym;setSymKpi();stepK(false);drawK();stepOB();stepAgents();newInsight();log('SYSTEM',`切換標的 → ${sym} ${SYM[sym].n}`,C.cyan)}));
+document.querySelectorAll('#spdSeg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#spdSeg button').forEach(x=>x.classList.toggle('on',x===b));speed=+b.dataset.v}));
+function setPause(p){paused=p;document.body.classList.toggle('paused',p);$('pause').textContent=p?'繼續':'暫停';$('liveTxt').textContent=p?'已暫停':'即時模擬中'}
+$('pause').addEventListener('click',()=>setPause(!paused));
+$('conv').addEventListener('click',()=>{west=!west;document.body.classList.toggle('west',west);$('conv').textContent=west?'綠漲紅跌':'紅漲綠跌';drawK();drawHeat();drawOB();drawEquity()});
+$('fs').addEventListener('click',()=>{try{const d=document;if(d.fullscreenElement){d.exitFullscreen()}else{const p=d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{$('fs').textContent='無法全螢幕'})}}catch(e){$('fs').textContent='無法全螢幕'}});
+
+// ---------- presentation tour ----------
+const TOUR=[
+ ['pCandle','價格與 AI 預測','K 線疊上布林通道與 10、30 期均線。右側紫色扇形是 AI 對未來 10 根 K 線的預測區間，深色為 50%、淺色為 90%；三角形是集成模型發出的買賣訊號。'],
+ ['pCons','多代理人共識','情緒、動能、總經、籌碼、風控五個代理人各自打分。雷達圖呈現各自觀點，儀表則是加權集成後的多頭機率，超過 62% 偏多、低於 38% 偏空。'],
+ ['pIns','AI 分析師洞察','把各代理人的數字轉寫成一段可讀的說明，示範 AI 如何讓決策過程可以被解釋、被檢查。'],
+ ['pNN','集成決策網路','六路輸入經過特徵層匯入集成核心，流動的光點代表資訊在模型中傳遞，輸入框下方的長條是當下各因子的強度。'],
+ ['pHeat','產業情緒熱力圖','以大型語言模型替各產業新聞打分，面積代表產業權重，顏色深淺代表情緒強弱。游標移上去可看分數。'],
+ ['pFlow','AI 資金配置流向','三類訊號如何分配到台股、美股、債券、加密資產與現金，每 5 秒依最新判斷重新平衡。'],
+ ['pRisk','風險監控','策略淨值對照大盤，下方紅色區塊是回撤；上方即時計算 VaR、最大回撤、夏普比率與年化波動度。'],
+ ['pNews','新聞情緒即時解析','每則新聞給出 −1 到 +1 的情緒分數，累積成情緒指數，再回饋給情緒代理人。'],
+ ['pLog','代理人決策紀錄','每個代理人的計算結果都留下紀錄，事後可以追溯 AI 為什麼做出這個決定。以上資料全部是瀏覽器端模擬，僅供教學展示。']];
+let tStep=-1,tAuto=null;
+function placeTour(){if(tStep<0)return;const el=$(TOUR[tStep][0]),r=el.getBoundingClientRect(),sp=$('spot'),cp=$('cap'),pad=6;
+ Object.assign(sp.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+ const cw=cp.offsetWidth,chh=cp.offsetHeight,vw=innerWidth,vh=innerHeight;let top=r.bottom+16;if(top+chh>vh-12)top=r.top-chh-16;if(top<12)top=Math.max(12,vh-chh-16);
+ cp.style.left=clamp(r.left,16,vw-cw-16)+'px';cp.style.top=top+'px'}
+function goTour(i){if(i<0)return;if(i>=TOUR.length){endTour();return}tStep=i;const t=TOUR[i];
+ $('capN').textContent=`${i+1} / ${TOUR.length}`;$('capH').textContent=t[1];$('capP').textContent=t[2];$('capNext').textContent=i===TOUR.length-1?'完成':'下一步';$('capPrev').disabled=i===0;
+ $('capDots').innerHTML=TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
+ $(t[0]).scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});placeTour();
+ clearTimeout(tAuto);tAuto=setTimeout(()=>goTour(tStep+1),11000)}
+function endTour(){tStep=-1;clearTimeout(tAuto);document.body.classList.remove('touring');$('tourBtn').textContent='▶ 簡報導覽'}
+$('tourBtn').addEventListener('click',()=>{if(tStep>=0){endTour();return}document.body.classList.add('touring');$('tourBtn').textContent='■ 結束導覽';goTour(0);$('capNext').focus()});
+$('capNext').addEventListener('click',()=>goTour(tStep+1));
+$('capPrev').addEventListener('click',()=>goTour(tStep-1));
+$('capX').addEventListener('click',endTour);
+addEventListener('keydown',e=>{if(tStep<0)return;if(e.key==='Escape')endTour();else if(e.key==='ArrowRight')goTour(tStep+1);else if(e.key==='ArrowLeft')goTour(tStep-1)});
+
+// ---------- boot sequence ----------
+const BOOT=['連接市場資料流（模擬）','啟動情緒分析代理人 · LLM','啟動動能代理人','啟動總經代理人','啟動籌碼代理人','啟動風控代理人','建立集成決策網路','系統就緒'];
+let bootDone=false;
+function finishBoot(){if(bootDone)return;bootDone=true;$('boot').classList.add('done');setTimeout(()=>$('boot').remove(),700)}
+$('boot').addEventListener('click',finishBoot);
+if(RM)finishBoot();else BOOT.forEach((t,i)=>setTimeout(()=>{if(bootDone)return;const d=document.createElement('div');d.innerHTML=`<span class="ok">✓</span> ${t}${i<BOOT.length-1?' …':''}`;$('bootLines').appendChild(d);$('bootBar').style.width=(i+1)/BOOT.length*100+'%';if(i===BOOT.length-1)setTimeout(finishBoot,500)},280+i*260));
+
+// ---------- warm start ----------
+setSymKpi();for(let i=0;i<48;i++)stepK(false);
+for(let i=0;i<6;i++)addNews();
+stepAgents();S.ag=S.agT.slice();S.aiD=S.aiProb;
+drawHeat();stepOB();drawTape();newInsight();drawK();drawEquity();
+setInterval(()=>{$('clock').textContent=new Date().toLocaleString('zh-TW',{hour12:false})},500);
+
+// ---------- main loop ----------
+let frame=0;
+function loop(now){const rdt=Math.min(100,now-lastRT);lastRT=now;const live=!paused&&!document.hidden;
+ if(live){simT+=rdt*speed;runJobs()}
+ const dt=live?rdt/16.67*speed:0;
+ S.aiD+=(S.aiProb-S.aiD)*.06;for(let i=0;i<5;i++)S.ag[i]+=(S.agT[i]-S.ag[i])*.05;
+ $('prob').textContent=(S.aiD*100).toFixed(1)+'%';
+ if(typed<typing.length&&(frame++%2===0)){typed=Math.min(typing.length,typed+2);$('insT').textContent=typing.slice(0,typed)}
+ drawCandle();drawGauge();drawRadar();drawNN(dt);drawSankey(dt);
+ if(tStep>=0)placeTour();
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
