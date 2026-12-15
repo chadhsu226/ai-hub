@@ -2,6 +2,12 @@
 
 > 每次改動後在最上方新增一筆：日期 — agent — 標題；內容寫做了什麼、為什麼、動到的檔案、commit。
 
+## 2026-12-15 — Claude（開發端）— showcase.html 加上密碼閘門
+- 做了什麼：`showcase.html`（WORK 01「AI 投資決策中樞」）加上密碼閘門，與作品集首頁、`index_v2.html`、`dashboard.html` 共用同一個 `PW_HASH` 和 sessionStorage 鍵 `aihub_gate_v1`，同一分頁解鎖一次即可。解鎖前不啟動模擬、開機動畫與導覽；主程式區塊改成 `startShowcase()`，通過驗證才呼叫
+- 為什麼：Sean 決定補上交接時的待辦，避免直接用網址繞過作品集首頁的密碼
+- 動到的檔案：showcase.html、AGENT_LOG.md
+- 作品名稱與檔名都沒有變動，主站卡片不需更新
+
 ## 2026-12-15 — Claude（GitHub agent）— ai-hub 交接給開發端
 - 做了什麼：改寫 `DEPLOY.md`（新分工、完整部署 SOP），新增 `AGENTS.md`、`CLAUDE.md`、本檔；`CHANGELOG.md` 標註 v1.3.0 已上線，並說明之後以本檔為主要紀錄。本機 `AI hub\` 資料夾的檔名改成和線上一致：原本機 `index.html` 改名為 `dashboard.html`，`site\index.html` 移回 `index.html`，並刪除已失效的 `site\`、`REQUEST_password-gate.md`、`NOTE_site-structure.md`
 - 為什麼：Sean 決定 ai-hub 全權交給開發端，GitHub agent 只維護主站卡片，省掉 CHANGELOG 轉手（之前 v1.3.0 曾漏同步，也曾發生檔名對不上）

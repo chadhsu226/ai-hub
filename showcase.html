@@ -149,9 +149,32 @@ body.touring .spot,body.touring .cap{display:block}
 @media(max-width:1180px){.a-candle,.a-side,.a-nn{grid-column:span 12}.a-side{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.a-heat,.a-flow,.a-risk,.a-news,.a-ob,.a-log{grid-column:span 6}.log{columns:1;height:auto;max-height:420px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi{border-bottom:1px solid var(--line)}}
 @media(max-width:720px){.grid>*,.a-side{grid-column:span 12}.a-side{grid-template-columns:minmax(0,1fr)}.cand{height:320px}.nn{height:280px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.meta{margin-left:0}.t2{display:none}.news{height:360px}}
 @media(prefers-reduced-motion:reduce){.tape div,.live i,.caret{animation:none}.spot,.cap{transition:none}.ni,.log div{animation:none}}
+/* password gate: shares aihub_gate_v1 with index.html / index_v2.html / dashboard.html */
+#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(800px 500px at 50% 40%,#0b1a2e,#030509 70%)}
+#gate .gbox{width:100%;max-width:380px;background:rgba(13,22,38,.94);border:1px solid #243056;border-radius:14px;padding:28px;color:#d3dceb;font-family:'Noto Sans TC',system-ui,sans-serif}
+#gate h1{margin:0 0 4px;font:600 18px 'JetBrains Mono',monospace;letter-spacing:.06em}
+#gate .sub{color:#7d8ca3;font:12px 'JetBrains Mono',monospace;margin-bottom:22px}
+#gate label{display:block;color:#7d8ca3;font:11px 'JetBrains Mono',monospace;margin-bottom:6px}
+#gate input{width:100%;box-sizing:border-box;padding:11px 12px;background:#050912;border:1px solid #243056;border-radius:8px;color:#d3dceb;font-size:15px;outline:none}
+#gate input:focus{border-color:#3fd4ff}
+#gate button{margin-top:12px;width:100%;padding:11px;background:transparent;border:1px solid #3fd4ff;border-radius:8px;color:#3fd4ff;font:13px 'JetBrains Mono',monospace;cursor:pointer}
+#gate button:hover{background:rgba(63,212,255,.1)}
+#gate .err{min-height:18px;margin-top:10px;color:#ff4d5e;font-size:12px}
+#gate .shake{animation:gsh .35s}@keyframes gsh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+body.locked{overflow:hidden}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="gate">
+  <form class="gbox" id="gform" autocomplete="off">
+    <h1>MCU//FIN · AI LAB</h1>
+    <div class="sub">BETA · 限定存取</div>
+    <label for="gpw">ACCESS CODE · 存取密碼</label>
+    <input id="gpw" type="password" autofocus>
+    <button type="submit">UNLOCK →</button>
+    <div class="err" id="gerr"></div>
+  </form>
+</div>
 <div class="scan"></div>
 <div id="boot" role="dialog" aria-label="系統啟動">
   <div class="bootbox">
@@ -228,7 +251,7 @@ body.touring .spot,body.touring .cap{display:block}
 </div>
 
 <script>
-{
+function startShowcase(){
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -587,6 +610,20 @@ function loop(now){const rdt=Math.min(100,now-lastRT);lastRT=now;const live=!pau
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
+// ---------- password gate（與作品集首頁共用 aihub_gate_v1，解鎖一次即可）----------
+(function(){
+const PW_HASH='26bfd4abaef8326babbc99dce3e0d00ba272bffbbed23fb8d13c98aa9e147816';
+const GATE_KEY='aihub_gate_v1';
+let started=false;
+function openApp(){if(started)return;started=true;const g=document.getElementById('gate');if(g)g.remove();document.body.classList.remove('locked');startShowcase()}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let ok=false;try{ok=sessionStorage.getItem(GATE_KEY)===PW_HASH}catch(_){}
+if(ok){openApp();return}
+document.getElementById('gform').addEventListener('submit',async e=>{e.preventDefault();const box=e.currentTarget,inp=document.getElementById('gpw'),err=document.getElementById('gerr');
+  let h='';try{h=await sha(inp.value)}catch(_){err.textContent='此瀏覽器不支援驗證，請改用 https 網址開啟';return}
+  if(h===PW_HASH){try{sessionStorage.setItem(GATE_KEY,h)}catch(_){}openApp()}
+  else{err.textContent='密碼錯誤，請再試一次';box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');inp.select()}});
+})();
 </script>
 </body>
 </html>
