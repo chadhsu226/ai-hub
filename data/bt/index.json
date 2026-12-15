@@ -1,0 +1,245 @@
+{
+ "generated_at": "2026-12-15T18:48:39+08:00",
+ "source": "Yahoo Finance 日 K（已還原分割）",
+ "fields": [
+  "date",
+  "open",
+  "high",
+  "low",
+  "close",
+  "volume"
+ ],
+ "tickers": [
+  {
+   "sym": "^TWII",
+   "file": "_TWII",
+   "name": "台灣加權指數",
+   "market": "TW",
+   "cat": "指數",
+   "currency": "TWD",
+   "first": "2010-01-04",
+   "last": "2026-12-15",
+   "n": 4138
+  },
+  {
+   "sym": "0050.TW",
+   "file": "0050.TW",
+   "name": "元大台灣50",
+   "market": "TW",
+   "cat": "ETF",
+   "currency": "TWD",
+   "first": "2010-01-04",
+   "last": "2026-12-15",
+   "n": 4145
+  },
+  {
+   "sym": "006208.TW",
+   "file": "006208.TW",
+   "name": "富邦台50",
+   "market": "TW",
+   "cat": "ETF",
+   "currency": "TWD",
+   "first": "2012-06-22",
+   "last": "2026-12-15",
+   "n": 3534
+  },
+  {
+   "sym": "0056.TW",
+   "file": "0056.TW",
+   "name": "元大高股息",
+   "market": "TW",
+   "cat": "ETF",
+   "currency": "TWD",
+   "first": "2010-01-04",
+   "last": "2026-12-15",
+   "n": 4150
+  },
+  {
+   "sym": "00878.TW",
+   "file": "00878.TW",
+   "name": "國泰永續高股息",
+   "market": "TW",
+   "cat": "ETF",
+   "currency": "TWD",
+   "first": "2020-07-10",
+   "last": "2026-12-15",
+   "n": 1566
+  },
+  {
+   "sym": "2330.TW",
+   "file": "2330.TW",
+   "name": "台積電",
+   "market": "TW",
+   "cat": "個股",
+   "currency": "TWD",
+   "first": "2010-01-04",
+   "last": "2026-12-15",
+   "n": 4144
+  },
+  {
+   "sym": "2317.TW",
+   "file": "2317.TW",
+   "name": "鴻海",
+   "market": "TW",
+   "cat": "個股",
+   "currency": "TWD",
+   "first": "2010-01-04",
+   "last": "2026-12-15",
+   "n": 4144
+  },
+  {
+   "sym": "2454.TW",
+   "file": "2454.TW",
+   "name": "聯發科",
+   "market": "TW",
+   "cat": "個股",
+   "currency": "TWD",
+   "first": "2010-01-04",
+   "last": "2026-12-15",
+   "n": 4144
+  },
+  {
+   "sym": "2308.TW",
+   "file": "2308.TW",
+   "name": "台達電",
+   "market": "TW",
+   "cat": "個股",
+   "currency": "TWD",
+   "first": "2010-01-04",
+   "last": "2026-12-15",
+   "n": 4144
+  },
+  {
+   "sym": "2382.TW",
+   "file": "2382.TW",
+   "name": "廣達",
+   "market": "TW",
+   "cat": "個股",
+   "currency": "TWD",
+   "first": "2010-01-04",
+   "last": "2026-12-15",
+   "n": 4144
+  },
+  {
+   "sym": "2881.TW",
+   "file": "2881.TW",
+   "name": "富邦金",
+   "market": "TW",
+   "cat": "個股",
+   "currency": "TWD",
+   "first": "2010-01-04",
+   "last": "2026-12-15",
+   "n": 4144
+  },
+  {
+   "sym": "2603.TW",
+   "file": "2603.TW",
+   "name": "長榮",
+   "market": "TW",
+   "cat": "個股",
+   "currency": "TWD",
+   "first": "2010-01-04",
+   "last": "2026-12-15",
+   "n": 4144
+  },
+  {
+   "sym": "SPY",
+   "file": "SPY",
+   "name": "S&P 500 ETF",
+   "market": "US",
+   "cat": "ETF",
+   "currency": "USD",
+   "first": "2010-01-04",
+   "last": "2026-12-14",
+   "n": 4263
+  },
+  {
+   "sym": "QQQ",
+   "file": "QQQ",
+   "name": "Nasdaq 100 ETF",
+   "market": "US",
+   "cat": "ETF",
+   "currency": "USD",
+   "first": "2010-01-04",
+   "last": "2026-12-14",
+   "n": 4263
+  },
+  {
+   "sym": "TLT",
+   "file": "TLT",
+   "name": "20 年以上美債 ETF",
+   "market": "US",
+   "cat": "ETF",
+   "currency": "USD",
+   "first": "2010-01-04",
+   "last": "2026-12-14",
+   "n": 4263
+  },
+  {
+   "sym": "GLD",
+   "file": "GLD",
+   "name": "黃金 ETF",
+   "market": "US",
+   "cat": "ETF",
+   "currency": "USD",
+   "first": "2010-01-04",
+   "last": "2026-12-14",
+   "n": 4263
+  },
+  {
+   "sym": "AAPL",
+   "file": "AAPL",
+   "name": "Apple",
+   "market": "US",
+   "cat": "個股",
+   "currency": "USD",
+   "first": "2010-01-04",
+   "last": "2026-12-14",
+   "n": 4263
+  },
+  {
+   "sym": "MSFT",
+   "file": "MSFT",
+   "name": "Microsoft",
+   "market": "US",
+   "cat": "個股",
+   "currency": "USD",
+   "first": "2010-01-04",
+   "last": "2026-12-14",
+   "n": 4263
+  },
+  {
+   "sym": "NVDA",
+   "file": "NVDA",
+   "name": "NVIDIA",
+   "market": "US",
+   "cat": "個股",
+   "currency": "USD",
+   "first": "2010-01-04",
+   "last": "2026-12-14",
+   "n": 4263
+  },
+  {
+   "sym": "TSLA",
+   "file": "TSLA",
+   "name": "Tesla",
+   "market": "US",
+   "cat": "個股",
+   "currency": "USD",
+   "first": "2010-06-29",
+   "last": "2026-12-14",
+   "n": 4141
+  },
+  {
+   "sym": "BTC-USD",
+   "file": "BTC-USD",
+   "name": "比特幣",
+   "market": "CRYPTO",
+   "cat": "加密貨幣",
+   "currency": "USD",
+   "first": "2014-09-17",
+   "last": "2026-12-14",
+   "n": 4472
+  }
+ ]
+}
