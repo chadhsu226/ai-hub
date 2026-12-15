@@ -65,7 +65,7 @@ a.pill:hover{border-color:var(--violet);color:var(--ink)}
 @keyframes dotp{0%{transform:scale(1);opacity:.8}100%{transform:scale(3.2);opacity:0}}
 .pop{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .45s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d,0s)}
 @keyframes pop{to{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise,.chart .fade,.chart .late{opacity:1;transform:none}.pop{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise,.chart .fade,.chart .late{opacity:1;transform:none}#pop{transition:none}.pop{transform:none}}
 .lamp .lt{font-size:12px;color:var(--mute)}
 .lamp .lv{font-size:22px;font-weight:700;margin:2px 0}
 .lamp .ls{font-size:12px;line-height:1.5;color:#c3cae0}
@@ -80,7 +80,28 @@ a.pill:hover{border-color:var(--violet);color:var(--ink)}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;min-width:0}
 .box.wide{grid-column:1/-1}
 .bh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.bh h3{margin:0;font-size:15px}
+.bh h3{margin:0;font-size:15px;display:flex;align-items:center;gap:6px}
+.bh .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);color:var(--mute);font-size:11px;font-style:normal;font-family:Georgia,serif;cursor:help;background:transparent;padding:0;flex:none;transition:border-color .2s,color .2s}
+.ib:hover,.ib.on{border-color:var(--violet);color:var(--ink)}
+.rp{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:999px;font-size:11px;padding:3px 9px;cursor:pointer;font-family:inherit}
+.rp:hover{border-color:var(--violet);color:var(--ink)}
+.rp .ic{display:inline-block;transition:transform .5s}
+.rp:hover .ic{transform:rotate(-200deg)}
+.lamp,.kpi{cursor:help}
+.lamp .lt .ib,.kpi .k1 .ib{width:15px;height:15px;font-size:10px;margin-left:5px;vertical-align:1px;display:inline-flex}
+.lamp.on,.kpi.on{border-color:var(--violet)}
+#pop{position:fixed;z-index:20;max-width:360px;width:calc(100vw - 24px);background:rgba(13,19,40,.97);border:1px solid #34407a;border-radius:12px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:12.5px;line-height:1.7;color:#cfd5ea;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .18s,transform .18s}
+#pop.show{opacity:1;transform:none;pointer-events:auto}
+#pop h5{margin:0 0 6px;font-size:14px;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+#pop h5 button{background:none;border:none;color:var(--mute);font-size:16px;cursor:pointer;line-height:1;padding:0}
+#pop .sec{margin-top:8px}
+#pop .sec b{display:block;color:var(--violet);font-size:11px;letter-spacing:.08em;font-weight:600;margin-bottom:1px}
+#pop .bands{display:flex;flex-direction:column;gap:3px;margin-top:3px}
+#pop .band{display:flex;gap:8px;align-items:baseline}
+#pop .band i{flex:none;width:8px;height:8px;border-radius:50%;display:inline-block;transform:translateY(-1px)}
+#pop .band span:first-of-type{flex:none;min-width:92px;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--ink);font-size:11.5px}
+#pop .now{margin-top:9px;padding:7px 9px;border-radius:8px;background:rgba(169,139,255,.1);border:1px solid rgba(169,139,255,.3);color:var(--ink)}
 .bh .d{color:var(--mute);font-size:11.5px}
 .note{color:var(--mute);font-size:12px;line-height:1.65;margin:6px 0 4px}
 .tabs{display:flex;gap:6px}
@@ -110,6 +131,7 @@ a.pill:hover{border-color:var(--violet);color:var(--ink)}
   </form>
 </div>
 
+<div id="pop" role="dialog" aria-live="polite"></div>
 <main id="app">
   <header>
     <div>
@@ -120,6 +142,7 @@ a.pill:hover{border-color:var(--violet);color:var(--ink)}
     <div class="meta">
       <span class="pill mono" id="upd">載入中…</span>
       <span class="pill mono" id="mode"></span>
+      <button class="pill mono rp" id="replayAll" title="重播全部動畫"><span class="ic">↻</span> 重播動畫</button>
       <a class="pill mono" href="index.html">← 作品集</a>
     </div>
   </header>
@@ -129,29 +152,29 @@ a.pill:hover{border-color:var(--violet);color:var(--ink)}
     <section class="kpis" id="kpis"></section>
     <section class="grid">
       <div class="box">
-        <div class="bh"><h3>殖利率曲線</h3><span class="d mono" id="curveD"></span></div>
+        <div class="bh"><h3>殖利率曲線<button class="ib" data-info="c_curve" aria-label="說明">i</button></h3><div class="acts"><span class="d mono" id="curveD"></span><button class="rp" data-replay="cCurve"><span class="ic">↻</span> 重播</button></div></div>
         <div class="legend" id="curveL"></div>
         <div class="chart" id="cCurve"></div>
         <p class="note">正常情況下，期限越長殖利率越高（向右上）。短端高於長端就是「倒掛」，代表市場預期未來會降息，歷史上常出現在景氣衰退之前。</p>
       </div>
       <div class="box">
-        <div class="bh"><h3>殖利率利差</h3><div class="tabs" id="spTabs"></div></div>
+        <div class="bh"><h3>殖利率利差<button class="ib" data-info="c_spread" aria-label="說明">i</button></h3><div class="acts"><div class="tabs" id="spTabs"></div><button class="rp" data-replay="cSpread"><span class="ic">↻</span> 重播</button></div></div>
         <div class="legend" id="spL"></div>
         <div class="chart" id="cSpread"></div>
         <p class="note" id="spNote">利差跌破 0（紅色區域）即為倒掛。紐約聯準會的衰退機率模型使用 10 年 − 3 個月利差。</p>
       </div>
       <div class="box">
-        <div class="bh"><h3>政策利率與公債殖利率</h3><span class="d mono">%</span></div>
+        <div class="bh"><h3>政策利率與公債殖利率<button class="ib" data-info="c_rates" aria-label="說明">i</button></h3><div class="acts"><span class="d mono">%</span><button class="rp" data-replay="cRates"><span class="ic">↻</span> 重播</button></div></div>
         <div class="legend" id="rtL"></div>
         <div class="chart" id="cRates"></div>
       </div>
       <div class="box">
-        <div class="bh"><h3>通膨（年增率）</h3><span class="d mono">% YoY · 虛線為聯準會 2% 目標</span></div>
+        <div class="bh"><h3>通膨（年增率）<button class="ib" data-info="c_inf" aria-label="說明">i</button></h3><div class="acts"><span class="d mono">% YoY · 虛線為 2% 目標</span><button class="rp" data-replay="cInf"><span class="ic">↻</span> 重播</button></div></div>
         <div class="legend" id="infL"></div>
         <div class="chart" id="cInf"></div>
       </div>
       <div class="box wide">
-        <div class="bh"><h3>失業率</h3><span class="d mono">% · 季調</span></div>
+        <div class="bh"><h3>失業率<button class="ib" data-info="unrate" aria-label="說明">i</button></h3><div class="acts"><span class="d mono">% · 季調</span><button class="rp" data-replay="cUn"><span class="ic">↻</span> 重播</button></div></div>
         <div class="legend" id="unL"></div>
         <div class="chart" id="cUn"></div>
         <p class="note">Sahm 規則：失業率近 3 個月平均，比過去 12 個月內的 3 個月平均最低點高出 0.5 個百分點以上，歷史上幾乎都已進入衰退。</p>
@@ -243,7 +266,7 @@ function curveChart(el,curve){
 
 function lamp(state,title,val,desc){const cls={red:'red',amber:'amber',green:'green'}[state]||'';
   const k=(lamp.n=(lamp.n||0)+1);
-  return `<div class="lamp rise ${cls?'s-'+cls:''}" style="--d:${k*0.08}s"><div class="bulb ${cls}" style="--delay:-${(k*0.73)%3}s"></div><div><div class="lt">${esc(title)}</div><div class="lv mono">${val}</div><div class="ls">${desc}</div></div></div>`}
+  return `<div class="lamp rise ${cls?'s-'+cls:''}" style="--d:${k*0.08}s"><div class="bulb ${cls}" style="--delay:-${(k*0.73)%3}s"></div><div><div class="lt">${esc(title)}<i class="ib">i</i></div><div class="lv mono">${val}</div><div class="ls">${desc}</div></div></div>`}
 
 function spreadLamp(s){if(!s)return lamp('','殖利率利差','—','暫無資料');
   const v=(s.value>0?'+':'')+s.value.toFixed(2)+' pp';
@@ -262,14 +285,14 @@ function render(d){
     (!inf?lamp('','通膨','—','暫無資料'):lamp(inf.state==='hot'?'red':inf.state==='above'?'amber':'green',`${inf.basis} vs 2% 目標`,pct(inf.value),inf.state==='hot'?'明顯高於目標，降息空間受限。':inf.state==='above'?'略高於目標，聯準會仍會謹慎。':'接近目標。'));
   // KPI
   const tg=S.fed_target;
-  const kpi=(lab,o,extra,unit='%',invert)=>{if(!o)return'';const ch=o.prev!=null?o.value-o.prev:null,yy=o.y1!=null?o.value-o.y1:null;
+  const kpi=(lab,o,extra,key,unit='%',invert)=>{if(!o)return'';const ch=o.prev!=null?o.value-o.prev:null,yy=o.y1!=null?o.value-o.y1:null;
     const cls=v=>v==null||Math.abs(v)<1e-9?'':((v>0)!==!!invert?'up':'dn');
-    return `<div class="kpi rise" style="--d:${.35+(kpi.n=(kpi.n||0)+1)*.05}s"><div class="k1">${lab}</div><div class="k2 mono">${f2(o.value)}${unit}</div><div class="k3 mono">${extra||''}${ch!=null?`<span class="${cls(ch)}">較前期 ${(ch>=0?'+':'')+ch.toFixed(2)}</span>`:''}${yy!=null?` · <span class="${cls(yy)}">年變動 ${(yy>=0?'+':'')+yy.toFixed(2)}</span>`:''}<br>${o.date}</div></div>`};
+    return `<div class="kpi rise" data-info="${key||''}" style="--d:${.35+(kpi.n=(kpi.n||0)+1)*.05}s"><div class="k1">${lab}<i class="ib">i</i></div><div class="k2 mono">${f2(o.value)}${unit}</div><div class="k3 mono">${extra||''}${ch!=null?`<span class="${cls(ch)}">較前期 ${(ch>=0?'+':'')+ch.toFixed(2)}</span>`:''}${yy!=null?` · <span class="${cls(yy)}">年變動 ${(yy>=0?'+':'')+yy.toFixed(2)}</span>`:''}<br>${o.date}</div></div>`};
   $('kpis').innerHTML=
-    kpi('聯邦基金利率（有效）',L.fedfunds,tg?`目標區間 ${tg[0].toFixed(2)}–${tg[1].toFixed(2)}%<br>`:'')+
-    kpi('CPI 年增率',L.cpi_yoy)+kpi('核心 CPI 年增率',L.core_cpi_yoy)+(L.core_pce_yoy?kpi('核心 PCE 年增率',L.core_pce_yoy):'')+
-    kpi('失業率',L.unrate)+kpi('2 年期公債',L.dgs2)+kpi('10 年期公債',L.dgs10)+
-    (S.real_rate!=null?`<div class="kpi rise" style="--d:.8s"><div class="k1">實質政策利率</div><div class="k2 mono">${f2(S.real_rate)}%</div><div class="k3">目標區間中點 − CPI 年增率<br>${S.real_rate>0?'偏緊縮':'偏寬鬆'}</div></div>`:'');
+    kpi('聯邦基金利率（有效）',L.fedfunds,tg?`目標區間 ${tg[0].toFixed(2)}–${tg[1].toFixed(2)}%<br>`:'','fedfunds')+
+    kpi('CPI 年增率',L.cpi_yoy,'','cpi')+kpi('核心 CPI 年增率',L.core_cpi_yoy,'','core_cpi')+(L.core_pce_yoy?kpi('核心 PCE 年增率',L.core_pce_yoy,'','core_pce'):'')+
+    kpi('失業率',L.unrate,'','unrate')+kpi('2 年期公債',L.dgs2,'','dgs2')+kpi('10 年期公債',L.dgs10,'','dgs10')+
+    (S.real_rate!=null?`<div class="kpi rise" data-info="real" style="--d:.8s"><div class="k1">實質政策利率<i class="ib">i</i></div><div class="k2 mono">${f2(S.real_rate)}%</div><div class="k3">目標區間中點 − CPI 年增率<br>${S.real_rate<0?'偏寬鬆':S.real_rate<1?'接近中性':S.real_rate<2?'偏緊縮':'高度緊縮'}</div></div>`:'');
   // 曲線
   if(d.curve&&d.curve.snapshots.length){curveChart('cCurve',d.curve);$('curveD').textContent='財政部 '+d.curve.snapshots[0].date}else $('cCurve').innerHTML='<div class="note">暫無資料</div>';
   // 利差（近 5 年日資料 / 1990 起月資料）
@@ -300,6 +323,9 @@ function render(d){
   $('msg').style.display='none';$('body').style.display='block';
   document.querySelectorAll('.grid .box').forEach((b,i)=>{b.classList.add('rise');b.style.setProperty('--d',(.5+i*.12)+'s')});
   countUp(document.querySelectorAll('.lamp .lv,.kpi .k2'));
+  const lk=['t10y2y','t10y3m','sahm',S.inflation&&S.inflation.basis==='核心 PCE'?'core_pce':'core_cpi'];
+  document.querySelectorAll('#lights .lamp').forEach((el,i)=>el.dataset.info=lk[i]);
+  DATA=d;
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 描線動畫：線條由左到右畫出，畫完後填色與虛線淡入；圖在畫面外時等捲到才畫 */
@@ -309,6 +335,93 @@ function draw(box){box.classList.remove('drawn');if(RM||!drawIO){box.classList.a
   drawIO.observe(box)}
 function runDraw(box){const ps=box.querySelectorAll('path.ln');ps.forEach((p,i)=>{p.getBoundingClientRect();p.style.transition=`stroke-dashoffset ${1.5+i*.15}s cubic-bezier(.45,.05,.25,1) ${i*.12}s`;p.style.strokeDashoffset=0});
   requestAnimationFrame(()=>box.classList.add('drawn'))}
+/* 重播：把線條收回、點重新彈出，再畫一次 */
+function replay(box){if(!box||RM)return;box.classList.remove('drawn');
+  box.querySelectorAll('path.ln').forEach(p=>{p.style.transition='none';const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
+  box.querySelectorAll('.pop').forEach(c=>{c.style.animation='none';c.getBoundingClientRect();c.style.animation=''});
+  box.getBoundingClientRect();requestAnimationFrame(()=>runDraw(box))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(b)replay($(b.dataset.replay));
+  if(e.target.closest('#replayAll')){if(RM)return;document.querySelectorAll('.rise').forEach(el=>{el.style.animation='none';el.getBoundingClientRect();el.style.animation=''});
+    document.querySelectorAll('.bulb').forEach(el=>{el.style.animation='none';el.getBoundingClientRect();el.style.animation=''});
+    countUp(document.querySelectorAll('.lamp .lv,.kpi .k2'));document.querySelectorAll('.chart').forEach(c=>{if(c.querySelector('svg'))replay(c)})}});
+
+/* ───────── 指標說明卡（滑鼠移過顯示；觸控裝置點一下開、再點或點空白處關） ───────── */
+let DATA=null;
+const G='var(--green)',A='var(--amber)',Rd='var(--red)',V='var(--violet)',Cy='var(--cyan)';
+const lv=k=>DATA&&DATA.latest&&DATA.latest[k];
+const INFO={
+  t10y2y:{t:'10 年 − 2 年公債利差',what:'10 年期減 2 年期美國公債殖利率。2 年期主要反映市場對聯準會未來 1～2 年利率的預期；10 年期則反映長期經濟成長、通膨與風險溢酬。',
+    how:'正常時長天期利率較高，利差為正。利差跌破 0 叫「倒掛」，代表市場認為短期利率太高、未來得降息，往往是景氣將轉弱的訊號。1980 年以來美國每次衰退前都出現過倒掛，但領先時間從半年到兩年不等，也出現過假訊號（例如 2022–2024 年長時間倒掛後並未立即衰退）。另外，倒掛「解除」、利差回正的階段，歷史上常是衰退真正開始的時候。',
+    bands:[[G,'> +1.0','曲線陡峭，市場預期景氣擴張'],[G,'0 ～ +1.0','偏平坦，正常但動能趨緩'],[A,'近 12 月曾倒掛、現已轉正','解除倒掛，衰退風險期'],[Rd,'< 0','倒掛，衰退前兆']],
+    now:()=>{const s=DATA.signals.t10y2y;return s&&`目前 ${s.value>0?'+':''}${s.value.toFixed(2)} 個百分點（${s.date}），${s.state==='inverted'?'處於倒掛':s.state==='uninverted'?'剛解除倒掛':'沒有倒掛'}；過去 12 個月最低 ${s.min_12m.toFixed(2)}。`}},
+  t10y3m:{t:'10 年 − 3 個月公債利差',what:'10 年期減 3 個月期國庫券殖利率。3 個月期幾乎貼著聯準會的政策利率走，所以這個利差直接比較「現在的利率」和「長期利率」。',
+    how:'紐約聯準會的衰退機率模型就是用這個利差，學術研究認為它比 10Y−2Y 更準。解讀方式相同：跌破 0 是倒掛，持續越久、越深，未來 12 個月的衰退機率越高。',
+    bands:[[G,'> +1.0','正常、陡峭'],[G,'0 ～ +1.0','偏平坦'],[A,'近 12 月曾倒掛、現已轉正','解除倒掛'],[Rd,'< 0','倒掛']],
+    now:()=>{const s=DATA.signals.t10y3m;return s&&`目前 ${s.value>0?'+':''}${s.value.toFixed(2)} 個百分點（${s.date}），${s.state==='inverted'?'處於倒掛':s.state==='uninverted'?'剛解除倒掛':'沒有倒掛'}；過去 12 個月最低 ${s.min_12m.toFixed(2)}。`}},
+  sahm:{t:'Sahm 衰退規則',what:'前聯準會經濟學家 Claudia Sahm 在 2019 年提出的即時衰退指標。算法：最近 3 個月失業率的平均，減掉「過去 12 個月內 3 個月平均失業率的最低點」。',
+    how:'看的是失業率「升得有多快」，而不是高低。1970 年以來美國每次衰退，這個數值都在衰退開始後幾個月內升破 0.5；一旦超過，失業往往會自我強化（失業→消費減少→更多裁員）。但它不是萬無一失：2024 年 8 月曾因移民帶來的勞動力增加而短暫觸發，之後並沒有出現衰退。',
+    bands:[[G,'< 0.30','正常'],[A,'0.30 ～ 0.50','警戒，失業率開始明顯上升'],[Rd,'≥ 0.50','觸發，歷史上幾乎都已進入衰退']],
+    now:()=>{const s=DATA.signals.sahm,u=lv('unrate');return s&&s.value!=null&&`目前 ${s.value>0?'+':''}${s.value.toFixed(2)} 個百分點${u?`（以 ${u.date.slice(0,7)} 失業率 ${u.value.toFixed(1)}% 計算）`:''}，${s.value>=.5?'已觸發':s.value>=.3?'接近門檻':'離門檻還很遠'}。`}},
+  cpi:{t:'CPI 年增率（消費者物價指數）',what:'美國勞工統計局（BLS）每月公布，追蹤一般家庭購買的一籃子商品與服務（房租、食物、汽油、醫療、交通等）的價格，和一年前相比漲了多少，就是大家常說的「通膨率」。',
+    how:'包含食物與能源，所以油價一動就跟著跳，短期波動大。2022 年 6 月曾高達 9.1%，是 40 年來最高。看趨勢時通常搭配核心 CPI。',
+    bands:[[G,'1.5% ～ 2.5%','接近聯準會目標'],[A,'2.5% ～ 3.5%','偏高'],[Rd,'> 3.5%','明顯偏高'],[Cy,'< 1%','偏低，通縮疑慮']],
+    now:()=>{const o=lv('cpi_yoy');return o&&`最新 ${o.value.toFixed(2)}%（${o.date.slice(0,7)}），一年前 ${o.y1!=null?o.y1.toFixed(2)+'%':'—'}。`}},
+  core_cpi:{t:'核心 CPI 是什麼？',what:'把 CPI 裡的「食物」和「能源」拿掉之後的物價年增率。這兩項受天候、戰爭、油價影響很大，常常一下暴漲一下暴跌，拿掉後比較能看出物價的長期趨勢（例如房租、服務費用）。',
+    how:'央行比較在意核心通膨，因為它代表「已經擴散、不容易自己消退」的通膨。核心 CPI 黏在 3% 以上，聯準會通常就不太敢降息。注意：聯準會的 2% 目標正式用的是核心 PCE，核心 CPI 一般會比核心 PCE 高約 0.3～0.5 個百分點。',
+    bands:[[G,'< 2.5%','接近目標（換算 PCE 約 2%）'],[A,'2.5% ～ 3.5%','略高，降息會較謹慎'],[Rd,'> 3.5%','明顯偏高']],
+    now:()=>{const o=lv('core_cpi_yoy');return o&&`最新 ${o.value.toFixed(2)}%（${o.date.slice(0,7)}），上個月 ${o.prev!=null?o.prev.toFixed(2)+'%':'—'}，一年前 ${o.y1!=null?o.y1.toFixed(2)+'%':'—'}。`}},
+  core_pce:{t:'核心 PCE 是什麼？',what:'個人消費支出物價指數（PCE）扣除食物與能源。由商務部經濟分析局（BEA）公布，涵蓋範圍比 CPI 廣（也包含雇主替員工付的醫療費等），而且會隨消費者改買替代品調整權重。',
+    how:'這是聯準會 2% 通膨目標正式採用的指標，所以最直接決定利率政策。通常比核心 CPI 低一些。',
+    bands:[[G,'1.8% ～ 2.3%','符合目標'],[A,'2.3% ～ 3%','略高'],[Rd,'> 3%','明顯偏高']],
+    now:()=>{const o=lv('core_pce_yoy');return o&&`最新 ${o.value.toFixed(2)}%（${o.date.slice(0,7)}），一年前 ${o.y1!=null?o.y1.toFixed(2)+'%':'—'}。`}},
+  fedfunds:{t:'聯邦基金利率',what:'美國銀行之間隔夜互相借錢的利率，是聯準會調控經濟最主要的工具。聯準會（FOMC）每年開 8 次會，決定一個「目標區間」（例如 4.00%～4.25%）；「有效利率」是實際成交利率的中位數，會落在區間裡。',
+    how:'升息讓借錢變貴，用來壓通膨；降息刺激消費與投資。要判斷利率是「緊」還是「鬆」，通常拿來和「中性利率」比：聯準會官員估計的長期中性利率大約 3%。高於中性代表在踩煞車，低於代表在踩油門。',
+    bands:[[Cy,'< 2%','寬鬆'],[G,'2% ～ 3.5%','接近中性'],[A,'3.5% ～ 5%','偏緊縮'],[Rd,'> 5%','高度緊縮（2023–24 年高點 5.33%）']],
+    now:()=>{const o=lv('fedfunds'),t=DATA.signals.fed_target;return o&&`目前有效利率 ${o.value.toFixed(2)}%${t?`，目標區間 ${t[0].toFixed(2)}%～${t[1].toFixed(2)}%`:''}；一年前 ${o.y1!=null?o.y1.toFixed(2)+'%':'—'}。`}},
+  unrate:{t:'失業率',what:'勞動力（有工作加上正在找工作的人）當中，想工作卻找不到的比例。BLS 每月第一個星期五和非農就業人數一起公布，是市場最關注的數據之一。',
+    how:'4% 算不算高？以美國來說不高。1948 年以來平均約 5.7%，經濟學家估計的「自然失業率」（景氣正常時免不了的失業）大約 4%～4.5%，所以 4% 左右代表接近充分就業、勞動市場偏緊。比起水準，更要看「方向和速度」：失業率幾個月內快速上升，比單一數字更危險，這就是 Sahm 規則在看的事。',
+    bands:[[A,'< 3.5%','非常緊，可能推升薪資與通膨'],[G,'3.5% ～ 4.5%','接近充分就業'],[A,'4.5% ～ 6%','轉弱'],[Rd,'> 6%','偏高，常見於衰退期間']],
+    now:()=>{const o=lv('unrate');return o&&`最新 ${o.value.toFixed(1)}%（${o.date.slice(0,7)}），上個月 ${o.prev!=null?o.prev.toFixed(1)+'%':'—'}，一年前 ${o.y1!=null?o.y1.toFixed(1)+'%':'—'}。${o.value<3.5?'勞動市場非常緊。':o.value<=4.5?'屬於接近充分就業的區間。':o.value<=6?'就業市場已經轉弱。':'失業率偏高。'}`}},
+  dgs2:{t:'2 年期公債殖利率',what:'借錢給美國政府 2 年的年化報酬率。因為期間短，它主要反映市場預期聯準會未來一兩年會把利率放在哪裡。',
+    how:'若 2 年期明顯低於聯邦基金利率，代表市場在押注降息；反之則是預期升息或維持高利率。它對就業與通膨數據的反應最敏感。',
+    bands:[[V,'低於政策利率','市場預期降息'],[V,'接近政策利率','預期維持'],[V,'高於政策利率','預期升息']],
+    now:()=>{const o=lv('dgs2'),f=lv('fedfunds');return o&&`目前 ${o.value.toFixed(2)}%（${o.date}）${f?`，${o.value<f.value-.15?'低於':o.value>f.value+.15?'高於':'接近'}聯邦基金利率 ${f.value.toFixed(2)}%`:''}。`}},
+  dgs10:{t:'10 年期公債殖利率',what:'借錢給美國政府 10 年的年化報酬率，也是全球最重要的「無風險利率」基準。房貸利率、企業發債成本、股票估值都以它為參考。',
+    how:'可以拆成兩塊：市場預期未來 10 年的平均短期利率，加上承擔長期風險要求的「期限溢酬」。殖利率上升會讓股票（尤其成長股）的估值承壓，也會推高房貸利率。',
+    bands:[[Cy,'< 2%','極低，常見於危機或量化寬鬆期'],[G,'2% ～ 4%','2010 年代以來常見範圍'],[A,'4% ～ 5%','偏高，壓抑估值與房市'],[Rd,'> 5%','2007 年以來少見的高點']],
+    now:()=>{const o=lv('dgs10');return o&&`目前 ${o.value.toFixed(2)}%（${o.date}），一年前 ${o.y1!=null?o.y1.toFixed(2)+'%':'—'}。`}},
+  real:{t:'實質政策利率',what:'政策利率（目標區間中點）減掉 CPI 年增率，也就是扣掉通膨之後，錢「真正」的借貸成本。',
+    how:'大於 0 代表利率高於通膨，貨幣政策在踩煞車；小於 0 代表利率追不上通膨，政策仍偏寬鬆（例如 2021–2022 年一度低於 −5%）。這裡用 CPI 簡單估算，學界常用通膨預期來算，數字會略有不同。',
+    bands:[[Cy,'< 0','寬鬆'],[G,'0 ～ 1','接近中性'],[A,'1 ～ 2','緊縮'],[Rd,'> 2','高度緊縮']],
+    now:()=>{const r=DATA.signals.real_rate;return r!=null&&`目前約 ${r.toFixed(2)} 個百分點，${r<0?'政策偏寬鬆':r<1?'接近中性':r<2?'偏緊縮':'高度緊縮'}。`}},
+  c_curve:{t:'怎麼看殖利率曲線',what:'橫軸是到期時間（1 個月到 30 年），縱軸是各期限的公債殖利率。三條線分別是最新、1 個月前和 1 年前，可以看出曲線形狀怎麼變化。',
+    how:'正常曲線向右上（借越久利率越高）。左邊高、右邊低就是倒掛。常見的變化有：「熊陡」長端上升較多，通常是通膨或財政疑慮；「牛陡」短端下降較多，通常是市場預期降息。滑過圓點可看每個期限的數值。',bands:null,now:()=>null},
+  c_spread:{t:'怎麼看利差走勢圖',what:'兩條線分別是 10Y−2Y 與 10Y−3M 利差的每日走勢，低於 0 的紅色區域就是倒掛期間。',
+    how:'留意兩件事：倒掛的深度與持續時間，以及「從倒掛回到 0 以上」的時間點。有 FRED 金鑰時可切換到 1990 年起的月資料，灰色區塊是 NBER 認定的衰退期間，可以看到每次衰退前幾乎都有倒掛。滑鼠移到圖上可看每天的數值。',bands:null,now:()=>null},
+  c_rates:{t:'怎麼看利率圖',what:'聯邦基金利率（政策利率）和 3 個月、2 年、10 年期公債殖利率放在一起比較。',
+    how:'政策利率呈階梯狀，因為只在 FOMC 會議時調整。2 年期通常會「搶先」反映下一步：2 年期掉到政策利率下方，往往是市場預期即將降息。10 年期與短端的距離就是殖利率曲線的斜率。',bands:null,now:()=>null},
+  c_inf:{t:'怎麼看通膨圖',what:'CPI、核心 CPI（與有 FRED 金鑰時的核心 PCE）相較一年前的漲幅，綠色虛線是聯準會的 2% 目標。',
+    how:'整體 CPI 波動大，主要是油價和食物；核心通膨走勢較平滑，比較能代表趨勢。兩者都往 2% 收斂，聯準會才有降息空間；如果核心通膨停在 3% 附近下不來，就是所謂「最後一哩路」的難題。',bands:null,now:()=>null}
+};
+const pop=$('pop'),HOVER=matchMedia('(hover:hover)').matches;let popFor=null,hideT=null;
+function showInfo(el){const k=el.dataset.info,I=INFO[k];if(!I||!DATA)return;clearTimeout(hideT);
+  document.querySelectorAll('.on[data-info]').forEach(x=>x!==el&&x.classList.remove('on'));
+  const now=I.now&&I.now();
+  pop.innerHTML=`<h5><span>${I.t}</span>${HOVER?'':'<button aria-label="關閉">×</button>'}</h5><div class="sec"><b>是什麼</b>${I.what}</div><div class="sec"><b>怎麼看</b>${I.how}</div>`+
+    (I.bands?`<div class="sec"><b>參考區間</b><div class="bands">${I.bands.map(([c,r,t])=>`<div class="band"><i style="background:${c}"></i><span>${r}</span><span>${t}</span></div>`).join('')}</div></div>`:'')+
+    (now?`<div class="now">${now}</div>`:'');
+  popFor=el;el.classList.add('on');pop.classList.add('show');
+  const r=el.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight,vw=innerWidth,vh=innerHeight;
+  let x=Math.min(Math.max(12,r.left),vw-pw-12),y=r.bottom+8;if(y+ph>vh-8)y=Math.max(8,r.top-ph-8);
+  pop.style.left=x+'px';pop.style.top=y+'px'}
+function hideInfo(){pop.classList.remove('show');if(popFor)popFor.classList.remove('on');popFor=null}
+if(HOVER){document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-info]');if(el&&el!==popFor)showInfo(el);else if(!el&&!e.target.closest('#pop')&&popFor){clearTimeout(hideT);hideT=setTimeout(hideInfo,150)}});
+  pop.addEventListener('mouseenter',()=>clearTimeout(hideT));}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-info]');if(el){if(el===popFor&&!HOVER)hideInfo();else showInfo(el);return}
+  if(!e.target.closest('#pop')||e.target.closest('#pop h5 button'))hideInfo()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideInfo()});
+addEventListener('scroll',()=>{if(popFor)hideInfo()},{passive:true});
+
 /* 數字滾動：保留原本的正負號、小數位數與單位 */
 function countUp(els){if(RM)return;els.forEach((el,k)=>{const t=el.textContent.trim(),m=t.match(/^([+\-−]?)(\d[\d,]*\.?\d*)(.*)$/);if(!m)return;
   const sign=m[1],raw=m[2].replace(/,/g,''),to=parseFloat(raw),dp=(raw.split('.')[1]||'').length,suf=m[3],dur=1100,t0=performance.now()+k*40;
