@@ -30,10 +30,42 @@ a.pill:hover{border-color:var(--violet);color:var(--ink)}
 .lights{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:16px}
 .lamp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;gap:16px;align-items:center}
 .bulb{flex:none;width:46px;height:46px;border-radius:50%;background:#2a3150;border:2px solid #39426a;position:relative}
-.bulb.red{background:radial-gradient(circle at 35% 30%,#ffb3ba,var(--red) 55%,#8c1020);border-color:#ff8a96;box-shadow:0 0 22px rgba(255,77,94,.75);animation:pulse 1.6s infinite}
-.bulb.amber{background:radial-gradient(circle at 35% 30%,#ffe2b0,var(--amber) 55%,#8a5300);border-color:#ffd08a;box-shadow:0 0 18px rgba(255,179,71,.6)}
-.bulb.green{background:radial-gradient(circle at 35% 30%,#c8ffe3,var(--green) 55%,#16704a);border-color:#9af0c4;box-shadow:0 0 14px rgba(94,224,160,.45)}
-@keyframes pulse{50%{box-shadow:0 0 34px rgba(255,77,94,1)}}
+.bulb.red{--gc:255,77,94;--dur:1.5s;background:radial-gradient(circle at 35% 30%,#ffb3ba,var(--red) 55%,#8c1020);border-color:#ff8a96}
+.bulb.amber{--gc:255,179,71;--dur:2.8s;background:radial-gradient(circle at 35% 30%,#ffe2b0,var(--amber) 55%,#8a5300);border-color:#ffd08a}
+.bulb.green{--gc:94,224,160;--dur:4.4s;background:radial-gradient(circle at 35% 30%,#c8ffe3,var(--green) 55%,#16704a);border-color:#9af0c4}
+/* 呼吸燈：綠燈慢、黃燈中、紅燈快；每顆起始相位錯開（--delay） */
+.bulb.red,.bulb.amber,.bulb.green{animation:breathe var(--dur) ease-in-out var(--delay,0s) infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 5px rgba(var(--gc),.3),inset 0 0 6px rgba(0,0,0,.35);filter:brightness(.78) saturate(.9)}
+  50%{box-shadow:0 0 22px rgba(var(--gc),.85),0 0 46px rgba(var(--gc),.32),inset 0 0 4px rgba(255,255,255,.25);filter:brightness(1.18) saturate(1.1)}}
+.bulb::before{content:"";position:absolute;left:22%;top:16%;width:30%;height:22%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(2px);opacity:.0}
+.bulb.red::before,.bulb.amber::before,.bulb.green::before{opacity:.65}
+/* 紅燈外圈漣漪，黃燈較淡 */
+.bulb.red::after,.bulb.amber::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid rgba(var(--gc),.75);animation:ripple var(--dur) ease-out var(--delay,0s) infinite}
+.bulb.amber::after{border-width:1px;animation-duration:calc(var(--dur)*1.2)}
+@keyframes ripple{0%{transform:scale(1);opacity:.85}100%{transform:scale(2);opacity:0}}
+.lamp{transition:border-color .4s,transform .25s}
+.lamp:hover{transform:translateY(-2px)}
+.lamp.s-red{border-color:rgba(255,77,94,.5);background:linear-gradient(135deg,rgba(255,77,94,.12),var(--panel) 55%)}
+.lamp.s-amber{border-color:rgba(255,179,71,.4);background:linear-gradient(135deg,rgba(255,179,71,.08),var(--panel) 55%)}
+.lamp.s-green{background:linear-gradient(135deg,rgba(94,224,160,.06),var(--panel) 55%)}
+/* 依序浮現 */
+.rise{opacity:0;transform:translateY(12px);animation:rise .65s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.kpi{transition:border-color .3s,transform .25s}
+.kpi:hover{border-color:var(--violet);transform:translateY(-2px)}
+/* 更新時間旁的即時點 */
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px;vertical-align:1px;animation:live 2.4s ease-in-out infinite}
+@keyframes live{0%,100%{box-shadow:0 0 0 0 rgba(94,224,160,.6);opacity:.7}50%{box-shadow:0 0 0 5px rgba(94,224,160,0);opacity:1}}
+/* 圖表：描線、填色淡入、最新點脈動 */
+.chart .fade{opacity:0;transition:opacity .9s ease .6s}
+.chart.drawn .fade{opacity:1}
+.chart .late{opacity:0;transition:opacity .5s ease 1.7s}
+.chart.drawn .late{opacity:1}
+.dot-pulse{transform-box:fill-box;transform-origin:center;animation:dotp 2.2s ease-out infinite}
+@keyframes dotp{0%{transform:scale(1);opacity:.8}100%{transform:scale(3.2);opacity:0}}
+.pop{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .45s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d,0s)}
+@keyframes pop{to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise,.chart .fade,.chart .late{opacity:1;transform:none}.pop{transform:none}}
 .lamp .lt{font-size:12px;color:var(--mute)}
 .lamp .lv{font-size:22px;font-weight:700;margin:2px 0}
 .lamp .ls{font-size:12px;line-height:1.5;color:#c3cae0}
@@ -173,11 +205,13 @@ function lineChart(el,opt){
   // 倒掛填色
   if(opt.negFill){const yz=Y(0);ser.forEach((s,i)=>{if(i>0&&!s.fill)return;g+=`<clipPath id="${el}cl${i}"><rect x="${P.l}" y="${yz}" width="${W}" height="${H}"/></clipPath>`;
     const pts=s.data.map(([d,v])=>`${X(ts(d)).toFixed(1)},${Y(v).toFixed(1)}`);
-    g+=`<path clip-path="url(#${el}cl${i})" d="M${X(ts(s.data[0][0]))},${yz}L${pts.join('L')}L${X(ts(s.data[s.data.length-1][0]))},${yz}Z" fill="rgba(255,77,94,.28)"/>`})}
+    g+=`<path clip-path="url(#${el}cl${i})" d="M${X(ts(s.data[0][0]))},${yz}L${pts.join('L')}L${X(ts(s.data[s.data.length-1][0]))},${yz}Z" fill="rgba(255,77,94,.28)" class="fade"/>`})}
   ser.forEach(s=>{const d=s.data.map(([dd,v],i)=>(i?'L':'M')+X(ts(dd)).toFixed(1)+','+Y(v).toFixed(1)).join('');
-    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w||1.6}" ${s.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`});
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w||1.6}" ${s.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" class="${s.dash?'fade':'ln'}"/>`});
+  // 最新一點：實心點加脈動光圈
+  if(opt.pulse)ser.forEach(s=>{const[dd,v]=s.data[s.data.length-1],x=X(ts(dd)),y=Y(v);g+=`<g class="late"><circle class="dot-pulse" cx="${x}" cy="${y}" r="3.5" fill="none" stroke="${s.color}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3" fill="${s.color}"/></g>`});
   g+=`<line id="${el}x" y1="${P.t}" y2="${H-P.b}" stroke="${C.ink}" stroke-opacity=".35" style="display:none"/>`;
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg><div class="tip"></div>`;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg><div class="tip"></div>`;draw(box);
   const svg=box.querySelector('svg'),tip=box.querySelector('.tip'),cx=box.querySelector('#'+el+'x');
   const near=(data,t)=>{let lo=0,hi=data.length-1;while(lo<hi){const m=(lo+hi)>>1;if(ts(data[m][0])<t)lo=m+1;else hi=m}if(lo>0&&Math.abs(ts(data[lo-1][0])-t)<Math.abs(ts(data[lo][0])-t))lo--;return data[lo]};
   svg.addEventListener('mousemove',e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;if(px<P.l||px>W-P.r){tip.style.display='none';cx.style.display='none';return}
@@ -201,14 +235,15 @@ function curveChart(el,curve){
   T.forEach((t,i)=>{g+=`<text x="${X(i)}" y="${H-8}" fill="${C.mute}" font-size="10" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">${t}</text>`});
   curve.snapshots.slice().reverse().forEach((s,ri)=>{const k=curve.snapshots.length-1-ri,col=cols[k]||C.mute;
     const pts=s.values.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
-    g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${k?1.4:2.4}" ${k===2?'stroke-dasharray="5 4"':''}/>`;
-    if(!k)s.values.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.2" fill="${col}"><title>${T[i]}：${v}%</title></circle>`});});
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+    g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${k?1.4:2.4}" ${k===2?'stroke-dasharray="5 4" class="fade"':'class="ln"'}/>`;
+    if(!k)s.values.forEach((v,i)=>{if(v!=null)g+=`<circle class="pop" style="--d:${.5+i*.07}s" cx="${X(i)}" cy="${Y(v)}" r="3.2" fill="${col}"><title>${T[i]}：${v}%</title></circle>`});});
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;draw(box);
   legend('curveL',curve.snapshots.map((s,k)=>({name:`${s.label}（${s.date}）`,color:cols[k],dash:k===2})));
 }
 
 function lamp(state,title,val,desc){const cls={red:'red',amber:'amber',green:'green'}[state]||'';
-  return `<div class="lamp"><div class="bulb ${cls}"></div><div><div class="lt">${esc(title)}</div><div class="lv mono">${val}</div><div class="ls">${desc}</div></div></div>`}
+  const k=(lamp.n=(lamp.n||0)+1);
+  return `<div class="lamp rise ${cls?'s-'+cls:''}" style="--d:${k*0.08}s"><div class="bulb ${cls}" style="--delay:-${(k*0.73)%3}s"></div><div><div class="lt">${esc(title)}</div><div class="lv mono">${val}</div><div class="ls">${desc}</div></div></div>`}
 
 function spreadLamp(s){if(!s)return lamp('','殖利率利差','—','暫無資料');
   const v=(s.value>0?'+':'')+s.value.toFixed(2)+' pp';
@@ -218,7 +253,7 @@ function spreadLamp(s){if(!s)return lamp('','殖利率利差','—','暫無資�
 
 function render(d){
   const L=d.latest||{},S=d.signals||{},sr=d.series||{};
-  const g=new Date(d.generated_at);$('upd').textContent='更新 '+g.toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const g=new Date(d.generated_at);$('upd').innerHTML='<span class="live"></span>更新 '+g.toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
   $('mode').textContent=d.mode==='fred'?'資料：FRED':'資料：財政部 / BLS / 紐約聯準會';
   // 燈號
   const sh=S.sahm||{},inf=S.inflation;
@@ -229,12 +264,12 @@ function render(d){
   const tg=S.fed_target;
   const kpi=(lab,o,extra,unit='%',invert)=>{if(!o)return'';const ch=o.prev!=null?o.value-o.prev:null,yy=o.y1!=null?o.value-o.y1:null;
     const cls=v=>v==null||Math.abs(v)<1e-9?'':((v>0)!==!!invert?'up':'dn');
-    return `<div class="kpi"><div class="k1">${lab}</div><div class="k2 mono">${f2(o.value)}${unit}</div><div class="k3 mono">${extra||''}${ch!=null?`<span class="${cls(ch)}">較前期 ${(ch>=0?'+':'')+ch.toFixed(2)}</span>`:''}${yy!=null?` · <span class="${cls(yy)}">年變動 ${(yy>=0?'+':'')+yy.toFixed(2)}</span>`:''}<br>${o.date}</div></div>`};
+    return `<div class="kpi rise" style="--d:${.35+(kpi.n=(kpi.n||0)+1)*.05}s"><div class="k1">${lab}</div><div class="k2 mono">${f2(o.value)}${unit}</div><div class="k3 mono">${extra||''}${ch!=null?`<span class="${cls(ch)}">較前期 ${(ch>=0?'+':'')+ch.toFixed(2)}</span>`:''}${yy!=null?` · <span class="${cls(yy)}">年變動 ${(yy>=0?'+':'')+yy.toFixed(2)}</span>`:''}<br>${o.date}</div></div>`};
   $('kpis').innerHTML=
     kpi('聯邦基金利率（有效）',L.fedfunds,tg?`目標區間 ${tg[0].toFixed(2)}–${tg[1].toFixed(2)}%<br>`:'')+
     kpi('CPI 年增率',L.cpi_yoy)+kpi('核心 CPI 年增率',L.core_cpi_yoy)+(L.core_pce_yoy?kpi('核心 PCE 年增率',L.core_pce_yoy):'')+
     kpi('失業率',L.unrate)+kpi('2 年期公債',L.dgs2)+kpi('10 年期公債',L.dgs10)+
-    (S.real_rate!=null?`<div class="kpi"><div class="k1">實質政策利率</div><div class="k2 mono">${f2(S.real_rate)}%</div><div class="k3">目標區間中點 − CPI 年增率<br>${S.real_rate>0?'偏緊縮':'偏寬鬆'}</div></div>`:'');
+    (S.real_rate!=null?`<div class="kpi rise" style="--d:.8s"><div class="k1">實質政策利率</div><div class="k2 mono">${f2(S.real_rate)}%</div><div class="k3">目標區間中點 − CPI 年增率<br>${S.real_rate>0?'偏緊縮':'偏寬鬆'}</div></div>`:'');
   // 曲線
   if(d.curve&&d.curve.snapshots.length){curveChart('cCurve',d.curve);$('curveD').textContent='財政部 '+d.curve.snapshots[0].date}else $('cCurve').innerHTML='<div class="note">暫無資料</div>';
   // 利差（近 5 年日資料 / 1990 起月資料）
@@ -242,7 +277,7 @@ function render(d){
   const spreadView=k=>{const long=k==='long';
     const s=[{name:'10Y − 2Y',color:C.violet,data:long?sr.t10y2y_long:sr.t10y2y,fill:true},{name:'10Y − 3M',color:C.gold,data:long?sr.t10y3m_long:sr.t10y3m,w:1.3}];
     legend('spL',s.concat(long&&rec.length?[{name:'NBER 衰退期間',color:'rgba(138,148,179,.5)'}]:[]));
-    lineChart('cSpread',{series:s,zero:true,negFill:true,unit:' pp',shade:long?rec:[]});
+    lineChart('cSpread',{series:s,zero:true,negFill:true,unit:' pp',shade:long?rec:[],pulse:!long});
     document.querySelectorAll('#spTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))};
   const hasLong=sr.t10y2y_long&&sr.t10y2y_long.length;
   $('spTabs').innerHTML='<button data-k="short">近 5 年</button>'+(hasLong?'<button data-k="long">1990 起</button>':'');
@@ -250,20 +285,35 @@ function render(d){
   spreadView('short');
   // 利率
   const rs=[{name:'聯邦基金利率',color:C.coral,data:sr.fedfunds},{name:'3 個月',color:C.gold,data:sr.dgs3mo,w:1.2},{name:'2 年',color:C.cyan,data:sr.dgs2},{name:'10 年',color:C.violet,data:sr.dgs10}].filter(s=>s.data);
-  legend('rtL',rs);lineChart('cRates',{series:rs,unit:'%'});
+  legend('rtL',rs);lineChart('cRates',{series:rs,unit:'%',pulse:true});
   // 通膨
   const cut=yrs=>s=>s&&s.filter(([dd])=>dd>=String(new Date().getFullYear()-yrs)+'-01-01');
   const c10=cut(10);
   const is=[{name:'CPI',color:C.coral,data:c10(sr.cpi_yoy)},{name:'核心 CPI',color:C.gold,data:c10(sr.core_cpi_yoy)},{name:'核心 PCE',color:C.cyan,data:c10(sr.core_pce_yoy)}].filter(s=>s.data&&s.data.length);
-  legend('infL',is.concat([{name:'2% 目標',color:C.green,dash:true}]));lineChart('cInf',{series:is,hlines:[{v:2,color:C.green}],unit:'%'});
+  legend('infL',is.concat([{name:'2% 目標',color:C.green,dash:true}]));lineChart('cInf',{series:is,hlines:[{v:2,color:C.green}],unit:'%',pulse:true});
   // 失業率
   const us=[{name:'失業率',color:C.green,data:c10(sr.unrate),w:1.8}];legend('unL',us);
-  lineChart('cUn',{series:us,unit:'%',h:200});
+  lineChart('cUn',{series:us,unit:'%',h:200,pulse:true});
   // 來源
   $('src').innerHTML='<b>資料來源</b><br>'+Object.values(d.sources||{}).map(s=>`<span class="${s.ok?'ok':'bad'}">●</span> <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>${s.note?'（'+esc(s.note)+'）':''}`).join('<br>')+
     '<br>每 6 小時由 GitHub Actions 自動更新。月資料（CPI、失業率）以公布月份為準，通常落後一個月。';
   $('msg').style.display='none';$('body').style.display='block';
+  document.querySelectorAll('.grid .box').forEach((b,i)=>{b.classList.add('rise');b.style.setProperty('--d',(.5+i*.12)+'s')});
+  countUp(document.querySelectorAll('.lamp .lv,.kpi .k2'));
 }
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 描線動畫：線條由左到右畫出，畫完後填色與虛線淡入；圖在畫面外時等捲到才畫 */
+const drawIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){drawIO.unobserve(e.target);runDraw(e.target)}}),{threshold:.25}):null;
+function draw(box){box.classList.remove('drawn');if(RM||!drawIO){box.classList.add('drawn');return}
+  box.querySelectorAll('path.ln').forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
+  drawIO.observe(box)}
+function runDraw(box){const ps=box.querySelectorAll('path.ln');ps.forEach((p,i)=>{p.getBoundingClientRect();p.style.transition=`stroke-dashoffset ${1.5+i*.15}s cubic-bezier(.45,.05,.25,1) ${i*.12}s`;p.style.strokeDashoffset=0});
+  requestAnimationFrame(()=>box.classList.add('drawn'))}
+/* 數字滾動：保留原本的正負號、小數位數與單位 */
+function countUp(els){if(RM)return;els.forEach((el,k)=>{const t=el.textContent.trim(),m=t.match(/^([+\-−]?)(\d[\d,]*\.?\d*)(.*)$/);if(!m)return;
+  const sign=m[1],raw=m[2].replace(/,/g,''),to=parseFloat(raw),dp=(raw.split('.')[1]||'').length,suf=m[3],dur=1100,t0=performance.now()+k*40;
+  const step=now=>{const p=Math.min(1,Math.max(0,(now-t0)/dur)),e=1-Math.pow(1-p,3);el.textContent=sign+(to*e).toFixed(dp)+suf;if(p<1)requestAnimationFrame(step)};
+  el.textContent=sign+(0).toFixed(dp)+suf;requestAnimationFrame(step)})}
 
 function start(){$('gate').style.display='none';$('app').style.display='block';
   fetch('data/macro.json?cb='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(render)
