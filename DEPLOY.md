@@ -1,85 +1,111 @@
 # DEPLOY.md — AI 投資決策中樞 部署與維運規則
 
-> 給負責 GitHub 的 agent。本資料夾的程式由另一個 agent（開發端）撰寫與優化；你負責上傳 GitHub、設定 Pages、維護頁面上線狀態。**你不修改程式邏輯**，發現問題請回報給 Sean，由開發端修正。
+> **2026-12-15 起的分工**：ai-hub 由開發端一手負責，從寫程式到部署上線都是開發端的事，不再經過 GitHub agent 轉手。
+> 開工前先讀 `AGENT_LOG.md` 最上面幾筆。
 
 ## 0. 角色分工
 
 | 誰 | 負責 | 不做 |
 |---|---|---|
-| 開發端 agent | 改 `index.html`、`scripts/`、workflow、README；每次改完寫 `CHANGELOG.md` | 不碰 git、不推送 |
-| 你（GitHub agent） | 建 repo、推送程式檔、Pages 設定、主站連結、檢查 Actions 是否正常 | 不改程式、不從本機推 `data/`（首次除外） |
-| Sean | 在 GitHub 網頁貼上 API 金鑰（Secrets） | — |
-| GitHub Actions | 自動抓資料、commit `data/` | — |
+| **開發端**（Claude 的另一個 Project） | 整個 `chadhsu226/ai-hub` repo：程式、作品集首頁、部署推送、Pages、Actions 監看、`AGENT_LOG.md` | 不碰主站 `chadhsu226.github.io` |
+| **GitHub agent**（Claude「My Github」Project） | 只維護主站首頁上的 AI hub 卡片（標題、介紹、連結），內容依 ai-hub repo 現況撰寫 | 不推送、不修改 ai-hub repo |
+| **Sean** | 在 GitHub 網頁設定 Secrets（API 金鑰不經過任何 agent） | — |
+| **GitHub Actions** | 排程抓資料，自動 commit `data/` | — |
 
-## 1. Repo 規劃
+## 1. Repo 與網址
 
-- **獨立 repo：`chadhsu226/ai-hub`**（public），**不要**放進 `chadhsu226.github.io` 主站 repo
-  - 原因：Actions 盤中約每 10 分鐘 commit 一次 `data/`，放主站會讓主站不斷重建、歷史被洗版、與你的推送互相衝突
-- 上線網址：`https://chadhsu226.github.io/ai-hub/`
-- 主站 `chadhsu226.github.io` 只需加一個連結指向上述網址
+- Repo：`chadhsu226/ai-hub`（public，`main` 分支，Pages 從根目錄 `/` 發布）
+- 網址：`https://chadhsu226.github.io/ai-hub/`
+- 主站只放一張連到上述網址的卡片
+- Actions 盤中約每 10 分鐘 commit 一次 `data/`，所以 ai-hub 不能併進主站 repo
 
-## 2. 首次部署（只做一次）
+## 2. 網站結構（線上檔名 = 本機檔名）
 
-1. **上傳前清理**：刪除資料夾內的 `deploy/` 子資料夾（建置過程的暫存，不屬於專案）
-2. 建立 repo `chadhsu226/ai-hub`，推送**整個資料夾**（這一次要包含 `data/`，讓頁面一上線就有資料）
-   - 必須包含隱藏檔：`.github/workflows/update-data.yml`、`.nojekyll`、`.gitignore`
-   - 推送用的 token 需有 **`workflow` 權限**，否則 GitHub 會拒收 `.github/workflows/` 下的檔案
-3. **Settings → Pages**：Source = *Deploy from a branch*，Branch = `main`，資料夾 = `/ (root)`
-4. **Settings → Actions → General → Workflow permissions**：選 *Read and write permissions*
-5. **請 Sean 本人**到 **Settings → Secrets and variables → Actions** 新增（金鑰不要經過任何 agent 轉手）：
-   - Secret `ANTHROPIC_API_KEY`：新聞情緒 LLM 評分（不設也能跑，會退回詞典法）
-   - Secret `FRED_API_KEY`：選填
-6. **Actions** 分頁 → `update-data` → *Run workflow* 手動跑一次
-7. 驗收（見第 5 節）
-8. 在主站加入口連結
+| 檔案 | 內容 |
+|---|---|
+| `index.html` | **作品集首頁**：先輸入密碼，通過後顯示作品卡片 |
+| `showcase.html` | WORK 01「AI 投資決策中樞」，模擬資料，含導覽模式。**目前沒有密碼閘門** |
+| `index_v2.html` | WORK 02「市場天文台」，讀取 `data/` 的真實資料 |
+| `dashboard.html` | 原版儀表板 v1.3.0，保留在線上，但不列在作品集 |
+| `scripts/pipeline.py` | 資料管線（Actions 執行） |
+| `.github/workflows/update-data.yml` | 排程：台北時間週一至五 08:00–14:59 每 10 分鐘，其餘時段每小時一次 |
+| `data/*` | 由 **Actions** 產生並 commit，人和 agent 都不推送 |
+| `DEPLOY.md`、`AGENTS.md`、`CLAUDE.md`、`AGENT_LOG.md`、`CHANGELOG.md`、`README.md` | 文件 |
 
-## 3. 日常更新流程（開發端每次改完之後）
+**密碼**：作品集首頁、`index_v2.html`、`dashboard.html` 共用 sessionStorage 鍵 `aihub_gate_v1` 和同一個 `PW_HASH`（SHA-256），同一分頁解鎖一次即可。換密碼時三個檔案要一起換。只擋一般訪客，repo 和 `data/` 仍是公開的（Sean 已知）。
 
-1. 讀 `CHANGELOG.md` 最上面一筆，確認這次改了哪些檔案
-2. **先 `git pull --rebase`**（Actions 一直在 commit `data/`，不先拉一定衝突）
-3. 只同步 CHANGELOG 列出的程式檔。可同步的範圍：
-   - `index.html`
-   - `scripts/`
-   - `.github/workflows/`
-   - `README.md`、`DEPLOY.md`、`CHANGELOG.md`
-   - `requirements.txt`、`.gitignore`、`.nojekyll`
-4. commit 訊息格式：`release: <CHANGELOG 該筆的標題>`
-5. 推送後到 Actions 分頁手動 *Run workflow* 一次，確認新程式能跑
-6. 驗收（第 5 節）
+**新增作品**：在 `index.html` 的 `.grid` 裡照現有格式加一張 `<a class="card">`，並在 `AGENT_LOG.md` 記錄作品名稱、一句話介紹、檔名。GitHub agent 會依此更新主站卡片的介紹文字。
 
-### ⛔ 絕對不要
+## 3. 部署流程
 
-- **不要推送本機的 `data/`**（首次部署除外）。線上的 `data/` 永遠比本機新，推上去會覆蓋新資料或造成衝突
-  - 若 git 顯示 `data/` 有本機變更：`git checkout -- data/` 或 `git stash` 丟掉本機版本，以遠端為準
-- 不要 force push（會洗掉 Actions 的資料 commit）
-- 不要修改程式內容；有錯回報 Sean
-- 不要把任何 API 金鑰寫進檔案或 commit
+### 環境須知
+- 你的 Project 要連結 `C:\Users\cchsu\Desktop\my github`。`token.txt` 在那裡，本專案在其中的 `AI hub\` 子資料夾。
+- **掛載資料夾不能當 git 工作目錄**：橋接預設不能刪檔，git 會留下 lock 檔，而且操作很慢。一律在 `/dev/shm`（不要用 /tmp）fresh clone，在同一個 bash 呼叫內完成：clone → 複製檔案 → 驗證 → commit → push。`/dev/shm` 在呼叫之間不保留。
+- token 絕不顯示在對話或輸出中，任何輸出都要用 `sed "s/$T/***/g"` 遮蔽。token 已有 `repo` 和 `workflow` 權限。
+- commit author 用 `Claude (for Sean)`；email 用 GitHub noreply 地址（`<帳號ID>+chadhsu226@users.noreply.github.com`，ID 從 API 取得）。直接把 Sean 的 Gmail 寫進指令，會被隱私檢查擋下。
 
-## 4. 檔案說明
+### 範本
 
-| 路徑 | 說明 | 誰改 |
-|---|---|---|
-| `index.html` | 前端頁面（單檔） | 開發端 |
-| `scripts/pipeline.py` | 資料管線 | 開發端 |
-| `.github/workflows/update-data.yml` | 排程：台北時間週一至五 08:00–14:59 每 10 分鐘、其餘每小時 | 開發端 |
-| `data/dashboard.json`、`data/dashboard.js` | 前端讀的資料（.js 版供本機 file:// 開啟） | **Actions** |
-| `data/log.json`、`data/log.js` | 管線執行紀錄 | **Actions** |
-| `data/news_cache.json` | 已評分新聞快取（避免重複呼叫 LLM） | **Actions** |
-| `CHANGELOG.md` | 開發端的變更紀錄，你的同步依據 | 開發端 |
+```bash
+set -e
+T=$(tr -d '\r\n ' < "$HOME/mnt/my github/token.txt")
+UID_=$(curl -s -H "Authorization: token $T" https://api.github.com/user | python3 -c 'import sys,json;print(json.load(sys.stdin)["id"])')
+AE="${UID_}+chadhsu226@users.noreply.github.com"
+S="$HOME/mnt/my github/AI hub"
+W=/dev/shm/aihub_$$; rm -rf $W
+git clone -q "https://x-access-token:$T@github.com/chadhsu226/ai-hub.git" $W 2>&1 | sed "s/$T/***/g"; cd $W
 
-## 5. 驗收檢查（每次部署後）
+# 1) 只複製這次改的檔案（永遠不要複製 data/）
+cp "$S/index_v2.html" index_v2.html
 
-打開 `https://chadhsu226.github.io/ai-hub/`：
+# 2) 驗證：HTML 以 </html> 結尾、<script> 開關數正確、最後一段 inline script 通過 node --check；py 能編譯
+python3 - <<'PY'
+import re,sys
+for f in ['index_v2.html']:
+    s=open(f,encoding='utf-8',errors='strict').read()
+    assert s.rstrip().endswith('</html>'), f
+    b=re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>',s,re.S)
+    open('/dev/shm/_last.js','w').write(b[-1])
+PY
+node --check /dev/shm/_last.js
+# python3 -m py_compile scripts/pipeline.py && rm -rf scripts/__pycache__
 
-- [ ] 右上角「資料更新」時間在 30 分鐘內（盤中）；徽章為綠色 `REAL DATA`，不是橘色 `STALE`
-- [ ] 頁面下方「資料來源與狀態」表：大部分為綠色 OK
-  - `FRED DGS10` 為 FAIL 是已知狀況（有 Yahoo 備援），可忽略
-  - **若「證交所 MIS」為 FAIL**：代表 GitHub 美國機房被證交所擋，回報 Sean（TAIEX/2330 會自動改用 Yahoo，但五檔面板會空白）
-- [ ] 左上 BTC 數字每隔幾秒會跳動（Binance 瀏覽器直連）
-- [ ] Actions 分頁最近的 `update-data` 為綠色勾勾
+# 3) 只 add 指定檔案（不要 git add -A / git add .），確認沒有碰到 data/
+git add index_v2.html AGENT_LOG.md
+git diff --cached --name-only | grep -q '^data/' && { echo "data/ 不可推送"; exit 1; }
+git -c user.name="Claude (for Sean)" -c user.email="$AE" commit -q -m "release: <簡述>"
 
-## 6. 例行監看與回報
+# 4) 推送前先 rebase（Actions 隨時在 commit data/）
+git pull -q --rebase && git push -q origin main 2>&1 | sed "s/$T/***/g"
+git log --oneline -3
+```
 
-- Actions 連續失敗（紅叉）→ 打開 log，把錯誤訊息整段回報 Sean
-- 頁面顯示 `STALE` 超過 2 小時 → 檢查 Actions 是否被停用（GitHub 對 60 天無人推送的 repo 會自動停用排程，需到 Actions 分頁重新啟用）
-- repo 太大（> 500 MB）→ 回報 Sean，由開發端改成把資料推到獨立分支
+### 推送之後
+1. 等約 40 秒，用 `curl "https://chadhsu226.github.io/ai-hub/<檔名>?cb=$(date +%s)"` 確認狀態碼 200，內容以 `</html>` 結尾
+2. 若改了 `scripts/` 或 workflow：手動觸發一次 `update-data`
+   `curl -X POST -H "Authorization: token $T" https://api.github.com/repos/chadhsu226/ai-hub/actions/workflows/update-data.yml/dispatches -d '{"ref":"main"}'`
+3. 在 `AGENT_LOG.md` 最上面記一筆（可以和本次改動一起 commit）
+4. 改好的檔案留在本機 `AI hub\` 資料夾，作為備份鏡像
+
+## 4. 絕對不要
+
+- 推送本機的 `data/`。線上的 `data/` 永遠比本機新，推上去會覆蓋新資料或造成衝突
+- force push，會洗掉 Actions 的資料 commit
+- 用 `git add -A` 或 `git add .`
+- 把 API 金鑰寫進任何檔案或 commit
+- 修改主站 `chadhsu226.github.io` repo（卡片由 GitHub agent 負責）
+
+## 5. 驗收（每次部署後）
+
+- 作品集首頁會先出現密碼畫面；解鎖前不載入 `data/`
+- `data/dashboard.json` 的 `generated_at` 在盤中 30 分鐘內；`sources` 大多數為 `ok: true`
+  - `fred:DGS10` 失敗是已知狀況（有 Yahoo ^TNX 備援）
+  - `twse:MIS` 若失敗，代表證交所擋了 GitHub 機房，要回報 Sean（2026-11-16 首次部署時為 OK）
+- Actions 最近的 `update-data` 為 success
+- 可用 API 檢查：`https://api.github.com/repos/chadhsu226/ai-hub/actions/runs?per_page=5`
+
+## 6. 例行監看
+
+- Actions 連續失敗 → 打開 log，把錯誤整段回報 Sean
+- 資料超過 2 小時沒更新（盤中）→ 檢查排程是否被停用（GitHub 對 60 天沒人推送的 repo 會停用排程，要到 Actions 分頁重新啟用）。GitHub 排程本來就常延遲，盤後間隔拉長屬正常
+- repo 超過 500 MB → 回報 Sean，改成把資料推到獨立分支
