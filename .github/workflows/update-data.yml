@@ -39,6 +39,11 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           MACRO_FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python scripts/macro.py
+      - name: Run backtest price data (WORK 04 策略回測站，未滿 8 小時自動跳過)
+        continue-on-error: true
+        env:
+          BT_FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: python scripts/backtest_data.py
       - name: Commit data
         run: |
           git config user.name "github-actions[bot]"

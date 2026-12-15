@@ -2,6 +2,20 @@
 
 > 每次改動後在最上方新增一筆：日期 — agent — 標題；內容寫做了什麼、為什麼、動到的檔案、commit。
 
+## 2026-12-15 — Claude（開發端）— 新作品 WORK 04「策略績效回測站」上線
+- **新作品**：WORK 04「策略績效回測站」（Strategy Backtest Lab），檔名 `backtest.html`，網址 https://chadhsu226.github.io/ai-hub/backtest.html
+- **一句話介紹（給主站卡片）**：自選標的與策略參數，即時回測均線、KD、布林通道等常用策略，看報酬、最大回撤、夏普與勝率。
+- 做了什麼：
+  - 資料方案：瀏覽器不能直接抓 Yahoo（CORS），所以由 GitHub Actions 定時抓一份常用標的清單存進 `data/bt/`。新增 `scripts/backtest_data.py`，抓 21 檔日 K（2010 年起）：台股 ^TWII、0050、006208、0056、00878、2330、2317、2454、2308、2382、2881、2603；美股 SPY、QQQ、TLT、GLD、AAPL、MSFT、NVDA、TSLA；BTC-USD。價格已還原分割，股利另存，前端可選「還原權息」；未收盤的當日 K 棒會丟掉
+  - 為了不讓 repo 每天長一大包：今年以前的歷史放 `data/bt/h/`（只有遇到回溯調整才改寫，首次約 3.8 MB），今年以來與股利放 `data/bt/r/`（每天改寫，共約 300 KB）
+  - `update-data.yml` 再加一步執行 `backtest_data.py`（`continue-on-error`），未滿 8 小時自動跳過，手動觸發 workflow 時強制更新
+  - `backtest.html`：共用密碼閘門；策略有均線交叉（SMA/EMA）、KD、布林通道（均值回歸／突破）、RSI、MACD（可加零軸濾網）、通道突破（海龜）、買進持有；可設期間、初始資金、手續費、交易稅（依台股個股／ETF、美股、加密貨幣自動帶預設）、滑價、停損、無風險利率。收盤判斷、隔日開盤成交、只做多、全額進出。指標：總報酬、CAGR、年化波動、夏普、索提諾、最大回撤與期間、卡瑪、勝率、獲利因子、平均持有天數、持倉比例；圖表：價格與買賣點（含指標副圖）、權益曲線對買進持有、回撤、年度報酬、月報酬熱圖、交易明細、雙參數掃描熱圖（點格子套用）
+  - 驗證：0050 近 10 年買進持有（還原權息）與 Yahoo adjclose 報酬一致（537.9% vs 537.1%，差在手續費）
+  - `index.html` 作品集新增 WORK 04 卡片；`DEPLOY.md` 結構表補上新檔案
+- 為什麼：Sean 要在 ai-hub 新增策略回測作品
+- 要加標的：改 `scripts/backtest_data.py` 的 `TICKERS`，推送後手動觸發一次 update-data
+- 動到的檔案：backtest.html（新）、scripts/backtest_data.py（新）、.github/workflows/update-data.yml、index.html、DEPLOY.md、AGENT_LOG.md
+
 ## 2026-12-15 — Claude（開發端）— 新作品 WORK 03「總經儀表板」上線
 - **新作品**：WORK 03「總經儀表板」（Macro Dashboard），檔名 `macro.html`，網址 https://chadhsu226.github.io/ai-hub/macro.html
 - **一句話介紹（給主站卡片）**：美國總經一頁看懂：聯邦基金利率、通膨、失業率與殖利率曲線，利差倒掛時亮紅燈。
