@@ -2,6 +2,20 @@
 
 > 每次改動後在最上方新增一筆：日期 — agent — 標題；內容寫做了什麼、為什麼、動到的檔案、commit。
 
+## 2026-12-15 — Claude（開發端）— 新作品 WORK 05「虛擬幣觀測站」上線
+- **新作品**：WORK 05「虛擬幣觀測站」（Crypto Pulse），檔名 `crypto.html`，網址 https://chadhsu226.github.io/ai-hub/crypto.html
+- **一句話介紹（給主站卡片）**：瀏覽器直連幣安即時行情，報價、K 線、盤口與大單逐筆跳動，像看盤軟體一樣的繽紛虛擬幣看盤牆。
+- 做了什麼：
+  - 瀏覽器直接連幣安公開、免金鑰的 WebSocket，不經 GitHub Actions、不讀 `data/`。現貨：12 檔（BTC、ETH、SOL、BNB、XRP、DOGE、ADA、AVAX、LINK、SUI、TRX、LTC）逐筆成交、全市場 miniTicker、焦點標的 20 檔深度與 K 線；合約：全市場標記價格／資金費率與強平單
+  - 畫面：跑馬燈、6 個 KPI（全市場 24h 成交額、上漲／下跌家數、BTC 每秒筆數、大單筆數、多空爆倉金額、資金費結算倒數）、12 檔報價牆（跳動尾數標亮、漲跌閃光、1 小時迷你走勢、大單時卡片發光）、即時 K 線（1 分到日線、MA7／MA25、十字線讀值，逐筆成交即時推動最後一根）、訂單簿階梯＋買賣力道＋深度圖、即時成交流（$50K 以上標大單）、大單雷達（門檻 5 萬／10 萬／25 萬／100 萬美元，泡泡依金額大小冒出，爆倉以虛線圈標示）、資金費率（依各幣結算週期年化）、成交額前 30 大 24h 漲跌熱力圖、市場寬度環圖與漲跌幅前五。點報價牆、熱力圖、排行或費率列可切換焦點標的
+  - 預設紅漲綠跌，可切換綠漲紅跌（記在 localStorage）；「動態」開關，系統開了「減少動態效果」時預設關閉
+  - 斷線自動重連（指數退避、20 秒無訊息視為斷線、輪替備援端點 stream.binance.com:9443 → :443 → data-stream.binance.vision；REST 備援 data-api.binance.vision）；連不上時顯示提示。合約 WebSocket 連不上時，資金費率改用 REST 每分鐘更新
+  - 共用密碼閘門（`aihub_gate_v1`／同一 `PW_HASH`），解鎖前不連線
+  - `index.html` 作品集新增 WORK 05 卡片；`DEPLOY.md` 結構表與密碼清單補上新檔案
+- 為什麼：Sean 想要一個像看盤軟體一樣一直跳動、風格繽紛絢麗的虛擬幣觀測站（氛圍參考 omniquant.trade，但版面與設計為原創）
+- 注意：幣安合約行情的 WebSocket 舊路徑（`fstream.binance.com/stream`）已不再推送資料，要用 `fstream.binance.com/market/stream`。美國 IP 連 stream.binance.com 會被擋，會自動退到 data-stream.binance.vision（合約部分可能無法使用）
+- 動到的檔案：crypto.html（新）、index.html、DEPLOY.md、AGENT_LOG.md
+
 ## 2026-12-15 — Claude（開發端）— 總經儀表板：圖表重播與指標說明卡
 - 做了什麼：
   - 每張圖右上角加「↻ 重播」按鈕，頁首加「重播動畫」一次重播燈號、數字和所有圖表（先前只有利差圖切換分頁時會重畫，其他圖只播一次）
