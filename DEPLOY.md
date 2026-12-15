@@ -26,13 +26,15 @@
 | `index.html` | **作品集首頁**：先輸入密碼，通過後顯示作品卡片 |
 | `showcase.html` | WORK 01「AI 投資決策中樞」，模擬資料，含導覽模式。**目前沒有密碼閘門** |
 | `index_v2.html` | WORK 02「市場天文台」，讀取 `data/` 的真實資料 |
+| `macro.html` | WORK 03「總經儀表板」，讀取 `data/macro.json`（利率、通膨、失業率、殖利率曲線，倒掛亮燈） |
 | `dashboard.html` | 原版儀表板 v1.3.0，保留在線上，但不列在作品集 |
 | `scripts/pipeline.py` | 資料管線（Actions 執行） |
+| `scripts/macro.py` | 總經資料管線，接在 `pipeline.py` 之後執行；`data/macro.json` 未滿 6 小時就跳過，手動觸發 workflow 時強制更新。有 `FRED_API_KEY` 用 FRED，沒有就用財政部、BLS、紐約聯準會 |
 | `.github/workflows/update-data.yml` | 排程：台北時間週一至五 08:00–14:59 每 10 分鐘，其餘時段每小時一次 |
 | `data/*` | 由 **Actions** 產生並 commit，人和 agent 都不推送 |
 | `DEPLOY.md`、`AGENTS.md`、`CLAUDE.md`、`AGENT_LOG.md`、`CHANGELOG.md`、`README.md` | 文件 |
 
-**密碼**：作品集首頁、`index_v2.html`、`dashboard.html` 共用 sessionStorage 鍵 `aihub_gate_v1` 和同一個 `PW_HASH`（SHA-256），同一分頁解鎖一次即可。換密碼時三個檔案要一起換。只擋一般訪客，repo 和 `data/` 仍是公開的（Sean 已知）。
+**密碼**：作品集首頁、`showcase.html`、`index_v2.html`、`macro.html`、`dashboard.html` 共用 sessionStorage 鍵 `aihub_gate_v1` 和同一個 `PW_HASH`（SHA-256），同一分頁解鎖一次即可。換密碼時這些檔案要一起換。只擋一般訪客，repo 和 `data/` 仍是公開的（Sean 已知）。
 
 **新增作品**：在 `index.html` 的 `.grid` 裡照現有格式加一張 `<a class="card">`，並在 `AGENT_LOG.md` 記錄作品名稱、一句話介紹、檔名。GitHub agent 會依此更新主站卡片的介紹文字。
 

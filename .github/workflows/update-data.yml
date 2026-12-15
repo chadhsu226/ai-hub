@@ -33,6 +33,12 @@ jobs:
           LLM_MODEL: ${{ vars.LLM_MODEL || 'claude-haiku-5-5' }}
           SENT_WEIGHT: ${{ vars.SENT_WEIGHT || '0.5' }}
         run: python scripts/pipeline.py
+      - name: Run macro pipeline (WORK 03 總經儀表板，未滿 6 小時自動跳過)
+        continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          MACRO_FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: python scripts/macro.py
       - name: Commit data
         run: |
           git config user.name "github-actions[bot]"

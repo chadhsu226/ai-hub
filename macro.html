@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>總經儀表板 · Macro Dashboard · AI LAB</title>
+<style>
+:root{--bg:#0b1020;--panel:#121933;--panel2:#0f1530;--line:#243056;--ink:#e8ecf6;--mute:#8a94b3;--cyan:#38d6e8;--gold:#e7c36a;--coral:#ff7a6b;--green:#5ee0a0;--violet:#a98bff;--red:#ff4d5e;--amber:#ffb347}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(1200px 600px at 15% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 500px at 110% 110%,#2a1a3a 0%,transparent 60%),var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.04em}
+#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
+.gbox{width:100%;max-width:380px;background:rgba(18,25,51,.92);border:1px solid var(--line);border-radius:14px;padding:28px}
+.gbox h1{margin:0 0 4px;font-size:18px}.gbox .sub{color:var(--mute);font-size:12px;margin-bottom:22px}
+.gbox label{display:block;color:var(--mute);font-size:11px;margin-bottom:6px}
+.gbox input{width:100%;padding:11px 12px;background:#0b1020;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:15px;outline:none}
+.gbox input:focus{border-color:var(--cyan)}
+.gbox button{margin-top:12px;width:100%;padding:11px;background:transparent;border:1px solid var(--cyan);border-radius:8px;color:var(--cyan);font-size:13px;cursor:pointer}
+.err{min-height:18px;margin-top:10px;color:var(--coral);font-size:12px}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+#app{display:none;max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.kicker{color:var(--violet);font-size:12px}
+h1.t{font-size:28px;margin:6px 0 2px}
+.en{color:var(--mute);font-size:12px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--mute);text-decoration:none}
+a.pill:hover{border-color:var(--violet);color:var(--ink)}
+.lights{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:16px}
+.lamp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;gap:16px;align-items:center}
+.bulb{flex:none;width:46px;height:46px;border-radius:50%;background:#2a3150;border:2px solid #39426a;position:relative}
+.bulb.red{background:radial-gradient(circle at 35% 30%,#ffb3ba,var(--red) 55%,#8c1020);border-color:#ff8a96;box-shadow:0 0 22px rgba(255,77,94,.75);animation:pulse 1.6s infinite}
+.bulb.amber{background:radial-gradient(circle at 35% 30%,#ffe2b0,var(--amber) 55%,#8a5300);border-color:#ffd08a;box-shadow:0 0 18px rgba(255,179,71,.6)}
+.bulb.green{background:radial-gradient(circle at 35% 30%,#c8ffe3,var(--green) 55%,#16704a);border-color:#9af0c4;box-shadow:0 0 14px rgba(94,224,160,.45)}
+@keyframes pulse{50%{box-shadow:0 0 34px rgba(255,77,94,1)}}
+.lamp .lt{font-size:12px;color:var(--mute)}
+.lamp .lv{font-size:22px;font-weight:700;margin:2px 0}
+.lamp .ls{font-size:12px;line-height:1.5;color:#c3cae0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .k1{font-size:11.5px;color:var(--mute)}
+.kpi .k2{font-size:22px;font-weight:700;margin:4px 0 2px}
+.kpi .k3{font-size:11px;color:var(--mute)}
+.up{color:var(--coral)}.dn{color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:16px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;min-width:0}
+.box.wide{grid-column:1/-1}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.bh h3{margin:0;font-size:15px}
+.bh .d{color:var(--mute);font-size:11.5px}
+.note{color:var(--mute);font-size:12px;line-height:1.65;margin:6px 0 4px}
+.tabs{display:flex;gap:6px}
+.tabs button{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:999px;font-size:11px;padding:3px 10px;cursor:pointer}
+.tabs button.on{border-color:var(--violet);color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin:2px 0 4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:rgba(11,16,32,.95);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11.5px;white-space:nowrap;display:none;z-index:2}
+.tip b{font-weight:600}
+.src{margin-top:22px;color:var(--mute);font-size:11.5px;line-height:1.8;border-top:1px solid var(--line);padding-top:14px}
+.src a{color:var(--mute)}
+.ok{color:var(--green)}.bad{color:var(--coral)}
+#msg{color:var(--mute);padding:40px 0;text-align:center}
+</style>
+</head>
+<body>
+<div id="gate">
+  <form class="gbox" id="gform" autocomplete="off">
+    <h1 class="mono">MCU//FIN · AI LAB</h1>
+    <div class="sub mono">BETA · 限定存取</div>
+    <label class="mono" for="gpw">ACCESS CODE · 存取密碼</label>
+    <input id="gpw" type="password" autofocus>
+    <button class="mono" type="submit">UNLOCK →</button>
+    <div class="err" id="gerr"></div>
+  </form>
+</div>
+
+<main id="app">
+  <header>
+    <div>
+      <div class="kicker mono">WORK 03 · MACRO DASHBOARD</div>
+      <h1 class="t">總經儀表板</h1>
+      <div class="en mono">利率 · 通膨 · 就業 · 殖利率曲線</div>
+    </div>
+    <div class="meta">
+      <span class="pill mono" id="upd">載入中…</span>
+      <span class="pill mono" id="mode"></span>
+      <a class="pill mono" href="index.html">← 作品集</a>
+    </div>
+  </header>
+  <div id="msg">資料載入中…</div>
+  <div id="body" style="display:none">
+    <section class="lights" id="lights"></section>
+    <section class="kpis" id="kpis"></section>
+    <section class="grid">
+      <div class="box">
+        <div class="bh"><h3>殖利率曲線</h3><span class="d mono" id="curveD"></span></div>
+        <div class="legend" id="curveL"></div>
+        <div class="chart" id="cCurve"></div>
+        <p class="note">正常情況下，期限越長殖利率越高（向右上）。短端高於長端就是「倒掛」，代表市場預期未來會降息，歷史上常出現在景氣衰退之前。</p>
+      </div>
+      <div class="box">
+        <div class="bh"><h3>殖利率利差</h3><div class="tabs" id="spTabs"></div></div>
+        <div class="legend" id="spL"></div>
+        <div class="chart" id="cSpread"></div>
+        <p class="note" id="spNote">利差跌破 0（紅色區域）即為倒掛。紐約聯準會的衰退機率模型使用 10 年 − 3 個月利差。</p>
+      </div>
+      <div class="box">
+        <div class="bh"><h3>政策利率與公債殖利率</h3><span class="d mono">%</span></div>
+        <div class="legend" id="rtL"></div>
+        <div class="chart" id="cRates"></div>
+      </div>
+      <div class="box">
+        <div class="bh"><h3>通膨（年增率）</h3><span class="d mono">% YoY · 虛線為聯準會 2% 目標</span></div>
+        <div class="legend" id="infL"></div>
+        <div class="chart" id="cInf"></div>
+      </div>
+      <div class="box wide">
+        <div class="bh"><h3>失業率</h3><span class="d mono">% · 季調</span></div>
+        <div class="legend" id="unL"></div>
+        <div class="chart" id="cUn"></div>
+        <p class="note">Sahm 規則：失業率近 3 個月平均，比過去 12 個月內的 3 個月平均最低點高出 0.5 個百分點以上，歷史上幾乎都已進入衰退。</p>
+      </div>
+    </section>
+    <div class="src" id="src"></div>
+  </div>
+  <div class="src">Beta · 僅供教學展示，不構成投資建議。<a href="https://chadhsu226.github.io/">← 回到許智翔個人首頁</a></div>
+</main>
+
+<script>
+const PW_HASH='26bfd4abaef8326babbc99dce3e0d00ba272bffbbed23fb8d13c98aa9e147816';
+const GATE_KEY='aihub_gate_v1';
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+const C={cyan:'#38d6e8',gold:'#e7c36a',coral:'#ff7a6b',green:'#5ee0a0',violet:'#a98bff',mute:'#8a94b3',line:'#243056',red:'#ff4d5e',ink:'#e8ecf6'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f2=v=>v==null?'—':(+v).toFixed(2);
+const pct=v=>v==null?'—':(+v).toFixed(2)+'%';
+const md=d=>d?d.slice(0,7).replace('-','/'):'';
+
+function legend(el,items){$(el).innerHTML=items.map(s=>`<span><i style="background:${s.color}${s.dash?';background:repeating-linear-gradient(90deg,'+s.color+' 0 4px,transparent 4px 7px)':''}"></i>${esc(s.name)}</span>`).join('')}
+
+/* 時間序列折線圖（SVG），支援零線下方紅色填色、水平參考線、衰退期陰影、滑鼠十字線 */
+function lineChart(el,opt){
+  const box=$(el),W=560,H=opt.h||240,P={l:40,r:12,t:10,b:24};
+  const ser=opt.series.filter(s=>s.data&&s.data.length);
+  if(!ser.length){box.innerHTML='<div class="note">暫無資料</div>';return}
+  const ts=d=>Date.parse(d);
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  ser.forEach(s=>s.data.forEach(([d,v])=>{const t=ts(d);if(t<x0)x0=t;if(t>x1)x1=t;if(v<y0)y0=v;if(v>y1)y1=v}));
+  (opt.hlines||[]).forEach(h=>{y0=Math.min(y0,h.v);y1=Math.max(y1,h.v)});
+  if(opt.zero){y0=Math.min(y0,0);y1=Math.max(y1,0)}
+  const pad=(y1-y0)*.08||.5;y0-=pad;y1+=pad;
+  const X=t=>P.l+(t-x0)/(x1-x0||1)*(W-P.l-P.r),Y=v=>P.t+(y1-v)/(y1-y0||1)*(H-P.t-P.b);
+  let g='';
+  // 衰退陰影
+  (opt.shade||[]).forEach(([a,b])=>{const xa=Math.max(X(ts(a)),P.l),xb=Math.min(X(ts(b)),W-P.r);if(xb>xa)g+=`<rect x="${xa}" y="${P.t}" width="${xb-xa}" height="${H-P.t-P.b}" fill="rgba(138,148,179,.16)"/>`});
+  // y 格線
+  const step=niceStep((y1-y0)/5);
+  for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step){const y=Y(v);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="${C.line}" stroke-width="1"/><text x="${P.l-6}" y="${y+3.5}" fill="${C.mute}" font-size="10" text-anchor="end" font-family="ui-monospace,Consolas,monospace">${+v.toFixed(2)}</text>`}
+  // x 標籤（年或年月）
+  const span=(x1-x0)/864e5,yrs=[];
+  const a=new Date(x0),b=new Date(x1);
+  if(span>800){const every=span>6000?5:span>3000?2:1;for(let y=a.getFullYear()+1;y<=b.getFullYear();y++)if(y%every===0)yrs.push([Date.UTC(y,0,1),String(y)])}
+  else{for(let d=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+1,1));d<=b;d.setUTCMonth(d.getUTCMonth()+(span>300?3:1)))yrs.push([d.getTime(),d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)])}
+  yrs.forEach(([t,l])=>{const x=X(t);g+=`<line x1="${x}" x2="${x}" y1="${P.t}" y2="${H-P.b}" stroke="${C.line}" stroke-dasharray="2 4"/><text x="${x}" y="${H-7}" fill="${C.mute}" font-size="10" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">${l}</text>`});
+  (opt.hlines||[]).forEach(h=>{const y=Y(h.v);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="${h.color||C.mute}" stroke-dasharray="5 4" stroke-width="1.2"/>`});
+  if(opt.zero){const y=Y(0);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="${C.mute}" stroke-width="1"/>`}
+  // 倒掛填色
+  if(opt.negFill){const yz=Y(0);ser.forEach((s,i)=>{if(i>0&&!s.fill)return;g+=`<clipPath id="${el}cl${i}"><rect x="${P.l}" y="${yz}" width="${W}" height="${H}"/></clipPath>`;
+    const pts=s.data.map(([d,v])=>`${X(ts(d)).toFixed(1)},${Y(v).toFixed(1)}`);
+    g+=`<path clip-path="url(#${el}cl${i})" d="M${X(ts(s.data[0][0]))},${yz}L${pts.join('L')}L${X(ts(s.data[s.data.length-1][0]))},${yz}Z" fill="rgba(255,77,94,.28)"/>`})}
+  ser.forEach(s=>{const d=s.data.map(([dd,v],i)=>(i?'L':'M')+X(ts(dd)).toFixed(1)+','+Y(v).toFixed(1)).join('');
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w||1.6}" ${s.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`});
+  g+=`<line id="${el}x" y1="${P.t}" y2="${H-P.b}" stroke="${C.ink}" stroke-opacity=".35" style="display:none"/>`;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg><div class="tip"></div>`;
+  const svg=box.querySelector('svg'),tip=box.querySelector('.tip'),cx=box.querySelector('#'+el+'x');
+  const near=(data,t)=>{let lo=0,hi=data.length-1;while(lo<hi){const m=(lo+hi)>>1;if(ts(data[m][0])<t)lo=m+1;else hi=m}if(lo>0&&Math.abs(ts(data[lo-1][0])-t)<Math.abs(ts(data[lo][0])-t))lo--;return data[lo]};
+  svg.addEventListener('mousemove',e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;if(px<P.l||px>W-P.r){tip.style.display='none';cx.style.display='none';return}
+    const t=x0+(px-P.l)/(W-P.l-P.r)*(x1-x0);const ref=near(ser[0].data,t);const x=X(ts(ref[0]));
+    cx.setAttribute('x1',x);cx.setAttribute('x2',x);cx.style.display='';
+    tip.innerHTML=`<div class="mono" style="color:${C.mute}">${ref[0]}</div>`+ser.map(s=>{const p=near(s.data,ts(ref[0]));return `<div><span style="color:${s.color}">●</span> ${esc(s.name)} <b class="mono">${f2(p[1])}${opt.unit||''}</b></div>`}).join('');
+    tip.style.display='block';const bx=box.getBoundingClientRect();let left=e.clientX-bx.left+14;if(left+tip.offsetWidth>bx.width)left-=tip.offsetWidth+28;tip.style.left=left+'px';tip.style.top=(e.clientY-bx.top-10)+'px'});
+  svg.addEventListener('mouseleave',()=>{tip.style.display='none';cx.style.display='none'});
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r||1))),n=r/p;return(n<1.5?1:n<3?2:n<7?5:10)*p}
+
+/* 殖利率曲線：x 軸為期限（類別，等距） */
+function curveChart(el,curve){
+  const box=$(el),W=560,H=250,P={l:40,r:12,t:12,b:26};
+  const cols=[C.violet,C.cyan,C.mute],T=curve.tenors;let y0=Infinity,y1=-Infinity;
+  curve.snapshots.forEach(s=>s.values.forEach(v=>{if(v!=null){y0=Math.min(y0,v);y1=Math.max(y1,v)}}));
+  const pad=(y1-y0)*.1||.3;y0-=pad;y1+=pad;
+  const X=i=>P.l+i/(T.length-1)*(W-P.l-P.r),Y=v=>P.t+(y1-v)/(y1-y0)*(H-P.t-P.b);let g='';
+  const step=niceStep((y1-y0)/5);
+  for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step){const y=Y(v);g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="${C.line}"/><text x="${P.l-6}" y="${y+3.5}" fill="${C.mute}" font-size="10" text-anchor="end" font-family="ui-monospace,Consolas,monospace">${+v.toFixed(2)}</text>`}
+  T.forEach((t,i)=>{g+=`<text x="${X(i)}" y="${H-8}" fill="${C.mute}" font-size="10" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">${t}</text>`});
+  curve.snapshots.slice().reverse().forEach((s,ri)=>{const k=curve.snapshots.length-1-ri,col=cols[k]||C.mute;
+    const pts=s.values.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
+    g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${k?1.4:2.4}" ${k===2?'stroke-dasharray="5 4"':''}/>`;
+    if(!k)s.values.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.2" fill="${col}"><title>${T[i]}：${v}%</title></circle>`});});
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  legend('curveL',curve.snapshots.map((s,k)=>({name:`${s.label}（${s.date}）`,color:cols[k],dash:k===2})));
+}
+
+function lamp(state,title,val,desc){const cls={red:'red',amber:'amber',green:'green'}[state]||'';
+  return `<div class="lamp"><div class="bulb ${cls}"></div><div><div class="lt">${esc(title)}</div><div class="lv mono">${val}</div><div class="ls">${desc}</div></div></div>`}
+
+function spreadLamp(s){if(!s)return lamp('','殖利率利差','—','暫無資料');
+  const v=(s.value>0?'+':'')+s.value.toFixed(2)+' pp';
+  if(s.state==='inverted')return lamp('red',`${s.label} 倒掛`,v,`自 ${esc(s.inverted_since)} 起連續倒掛。長天期利率低於短天期，市場預期未來降息。`);
+  if(s.state==='uninverted')return lamp('amber',`${s.label} 解除倒掛`,v,`過去 12 個月曾倒掛（最低 ${s.min_12m.toFixed(2)}）。歷史上衰退常在倒掛「轉正」之後才出現，仍需留意。`);
+  return lamp('green',`${s.label} 正常`,v,`曲線向上，未倒掛（12 個月最低 ${s.min_12m.toFixed(2)}）。`)}
+
+function render(d){
+  const L=d.latest||{},S=d.signals||{},sr=d.series||{};
+  const g=new Date(d.generated_at);$('upd').textContent='更新 '+g.toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  $('mode').textContent=d.mode==='fred'?'資料：FRED':'資料：財政部 / BLS / 紐約聯準會';
+  // 燈號
+  const sh=S.sahm||{},inf=S.inflation;
+  $('lights').innerHTML=spreadLamp(S.t10y2y)+spreadLamp(S.t10y3m)+
+    (sh.value==null?lamp('','Sahm 衰退規則','—','暫無資料'):lamp(sh.state==='triggered'?'red':sh.state==='watch'?'amber':'green','Sahm 衰退規則',(sh.value>0?'+':'')+sh.value.toFixed(2)+' pp',sh.state==='triggered'?'已觸發（≥ 0.50），就業市場明顯轉弱。':sh.state==='watch'?'接近門檻（≥ 0.30），留意失業率走勢。':'未觸發（門檻 0.50）。'))+
+    (!inf?lamp('','通膨','—','暫無資料'):lamp(inf.state==='hot'?'red':inf.state==='above'?'amber':'green',`${inf.basis} vs 2% 目標`,pct(inf.value),inf.state==='hot'?'明顯高於目標，降息空間受限。':inf.state==='above'?'略高於目標，聯準會仍會謹慎。':'接近目標。'));
+  // KPI
+  const tg=S.fed_target;
+  const kpi=(lab,o,extra,unit='%',invert)=>{if(!o)return'';const ch=o.prev!=null?o.value-o.prev:null,yy=o.y1!=null?o.value-o.y1:null;
+    const cls=v=>v==null||Math.abs(v)<1e-9?'':((v>0)!==!!invert?'up':'dn');
+    return `<div class="kpi"><div class="k1">${lab}</div><div class="k2 mono">${f2(o.value)}${unit}</div><div class="k3 mono">${extra||''}${ch!=null?`<span class="${cls(ch)}">較前期 ${(ch>=0?'+':'')+ch.toFixed(2)}</span>`:''}${yy!=null?` · <span class="${cls(yy)}">年變動 ${(yy>=0?'+':'')+yy.toFixed(2)}</span>`:''}<br>${o.date}</div></div>`};
+  $('kpis').innerHTML=
+    kpi('聯邦基金利率（有效）',L.fedfunds,tg?`目標區間 ${tg[0].toFixed(2)}–${tg[1].toFixed(2)}%<br>`:'')+
+    kpi('CPI 年增率',L.cpi_yoy)+kpi('核心 CPI 年增率',L.core_cpi_yoy)+(L.core_pce_yoy?kpi('核心 PCE 年增率',L.core_pce_yoy):'')+
+    kpi('失業率',L.unrate)+kpi('2 年期公債',L.dgs2)+kpi('10 年期公債',L.dgs10)+
+    (S.real_rate!=null?`<div class="kpi"><div class="k1">實質政策利率</div><div class="k2 mono">${f2(S.real_rate)}%</div><div class="k3">目標區間中點 − CPI 年增率<br>${S.real_rate>0?'偏緊縮':'偏寬鬆'}</div></div>`:'');
+  // 曲線
+  if(d.curve&&d.curve.snapshots.length){curveChart('cCurve',d.curve);$('curveD').textContent='財政部 '+d.curve.snapshots[0].date}else $('cCurve').innerHTML='<div class="note">暫無資料</div>';
+  // 利差（近 5 年日資料 / 1990 起月資料）
+  const rec=[];if(sr.usrec){let st=null;sr.usrec.forEach(([dd,v])=>{if(v&&!st)st=dd;if(!v&&st){rec.push([st,dd]);st=null}});if(st)rec.push([st,sr.usrec[sr.usrec.length-1][0]])}
+  const spreadView=k=>{const long=k==='long';
+    const s=[{name:'10Y − 2Y',color:C.violet,data:long?sr.t10y2y_long:sr.t10y2y,fill:true},{name:'10Y − 3M',color:C.gold,data:long?sr.t10y3m_long:sr.t10y3m,w:1.3}];
+    legend('spL',s.concat(long&&rec.length?[{name:'NBER 衰退期間',color:'rgba(138,148,179,.5)'}]:[]));
+    lineChart('cSpread',{series:s,zero:true,negFill:true,unit:' pp',shade:long?rec:[]});
+    document.querySelectorAll('#spTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))};
+  const hasLong=sr.t10y2y_long&&sr.t10y2y_long.length;
+  $('spTabs').innerHTML='<button data-k="short">近 5 年</button>'+(hasLong?'<button data-k="long">1990 起</button>':'');
+  $('spTabs').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)spreadView(k)};
+  spreadView('short');
+  // 利率
+  const rs=[{name:'聯邦基金利率',color:C.coral,data:sr.fedfunds},{name:'3 個月',color:C.gold,data:sr.dgs3mo,w:1.2},{name:'2 年',color:C.cyan,data:sr.dgs2},{name:'10 年',color:C.violet,data:sr.dgs10}].filter(s=>s.data);
+  legend('rtL',rs);lineChart('cRates',{series:rs,unit:'%'});
+  // 通膨
+  const cut=yrs=>s=>s&&s.filter(([dd])=>dd>=String(new Date().getFullYear()-yrs)+'-01-01');
+  const c10=cut(10);
+  const is=[{name:'CPI',color:C.coral,data:c10(sr.cpi_yoy)},{name:'核心 CPI',color:C.gold,data:c10(sr.core_cpi_yoy)},{name:'核心 PCE',color:C.cyan,data:c10(sr.core_pce_yoy)}].filter(s=>s.data&&s.data.length);
+  legend('infL',is.concat([{name:'2% 目標',color:C.green,dash:true}]));lineChart('cInf',{series:is,hlines:[{v:2,color:C.green}],unit:'%'});
+  // 失業率
+  const us=[{name:'失業率',color:C.green,data:c10(sr.unrate),w:1.8}];legend('unL',us);
+  lineChart('cUn',{series:us,unit:'%',h:200});
+  // 來源
+  $('src').innerHTML='<b>資料來源</b><br>'+Object.values(d.sources||{}).map(s=>`<span class="${s.ok?'ok':'bad'}">●</span> <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>${s.note?'（'+esc(s.note)+'）':''}`).join('<br>')+
+    '<br>每 6 小時由 GitHub Actions 自動更新。月資料（CPI、失業率）以公布月份為準，通常落後一個月。';
+  $('msg').style.display='none';$('body').style.display='block';
+}
+
+function start(){$('gate').style.display='none';$('app').style.display='block';
+  fetch('data/macro.json?cb='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(render)
+    .catch(e=>{$('msg').textContent='資料尚未產生或載入失敗（'+e.message+'），請稍後重新整理。'})}
+let ok=false;try{ok=sessionStorage.getItem(GATE_KEY)===PW_HASH}catch(_){}
+if(ok)start();
+$('gform').addEventListener('submit',async e=>{e.preventDefault();const box=e.currentTarget,inp=$('gpw'),err=$('gerr');
+  let h='';try{h=await sha(inp.value)}catch(_){err.textContent='此瀏覽器不支援驗證，請改用 https 網址開啟';return}
+  if(h===PW_HASH){try{sessionStorage.setItem(GATE_KEY,h)}catch(_){}start()}
+  else{err.textContent='密碼錯誤，請再試一次';box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');inp.select()}});
+</script>
+</body>
+</html>

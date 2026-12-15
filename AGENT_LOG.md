@@ -2,6 +2,18 @@
 
 > 每次改動後在最上方新增一筆：日期 — agent — 標題；內容寫做了什麼、為什麼、動到的檔案、commit。
 
+## 2026-12-15 — Claude（開發端）— 新作品 WORK 03「總經儀表板」上線
+- **新作品**：WORK 03「總經儀表板」（Macro Dashboard），檔名 `macro.html`，網址 https://chadhsu226.github.io/ai-hub/macro.html
+- **一句話介紹（給主站卡片）**：美國總經一頁看懂：聯邦基金利率、通膨、失業率與殖利率曲線，利差倒掛時亮紅燈。
+- 做了什麼：
+  - 新增 `scripts/macro.py`，輸出 `data/macro.json`／`macro.js`。殖利率曲線一律用美國財政部官方資料；有 `FRED_API_KEY` 時用 FRED API 抓聯邦基金利率、CPI、核心 CPI、核心 PCE、失業率、1990 年起的月利差與 NBER 衰退期間；沒有金鑰時改用紐約聯準會 EFFR 與 BLS（CPI、核心 CPI、失業率，約 10 年）
+  - `update-data.yml` 在主管線後加一步執行 `macro.py`（`continue-on-error`，不影響主管線）；`macro.json` 未滿 6 小時自動跳過，手動觸發 workflow 時強制更新
+  - `macro.html`：共用密碼閘門（`aihub_gate_v1`／同一 `PW_HASH`），四個燈號（10Y−2Y、10Y−3M 倒掛亮紅燈、解除倒掛亮黃燈；Sahm 衰退規則；核心通膨對 2% 目標）、KPI、殖利率曲線（最新／1 個月前／1 年前）、利差圖（倒掛區紅色填色，有 FRED 金鑰時可切換 1990 年起並顯示衰退陰影）、利率、通膨、失業率圖
+  - `index.html` 作品集新增 WORK 03 卡片；`DEPLOY.md` 結構表補上新檔案
+- 為什麼：Sean 要在 ai-hub 新增總經儀表板作品
+- 已知狀況：fred.stlouisfed.org 的免金鑰 CSV 會擋自動化連線（GitHub 機房與本機都逾時，這也是 WORK 02 `fred:DGS10` 一直失敗的原因），repo 目前沒有 `FRED_API_KEY` secret，所以先以官方來源備援模式上線。Sean 若在 GitHub Secrets 加上免費的 `FRED_API_KEY`，總經儀表板會自動切換成 FRED 模式（多出核心 PCE 與 1990 年起的利差歷史），WORK 02 的 10 年期殖利率也會改回 FRED
+- 動到的檔案：macro.html（新）、scripts/macro.py（新）、.github/workflows/update-data.yml、index.html、DEPLOY.md、AGENT_LOG.md
+
 ## 2026-12-15 — Claude（開發端）— showcase.html 加上密碼閘門
 - 做了什麼：`showcase.html`（WORK 01「AI 投資決策中樞」）加上密碼閘門，與作品集首頁、`index_v2.html`、`dashboard.html` 共用同一個 `PW_HASH` 和 sessionStorage 鍵 `aihub_gate_v1`，同一分頁解鎖一次即可。解鎖前不啟動模擬、開機動畫與導覽；主程式區塊改成 `startShowcase()`，通過驗證才呼叫
 - 為什麼：Sean 決定補上交接時的待辦，避免直接用網址繞過作品集首頁的密碼
