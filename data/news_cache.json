@@ -8656,5 +8656,88 @@
 "tickers": [],
 "reason": "詞典法：正向詞 0、負向詞 0",
 "method": "lexicon"
+},
+"cnyes:6695115": {
+"id": "cnyes:6695115",
+"title": "秀泰影城預計明年1月上旬登錄興櫃 北高新據點加入明年營運成長",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6695115",
+"source": "鉅亨網",
+"ts": "2026-12-16T18:28:21+08:00",
+"score": 0.6,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 1、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6695126": {
+"id": "cnyes:6695126",
+"title": "展新投顧估聯準會2027下半年重啟降息 股債迎布局契機",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6695126",
+"source": "鉅亨網",
+"ts": "2026-12-16T18:25:07+08:00",
+"score": 0.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6695123": {
+"id": "cnyes:6695123",
+"title": "彩虹到向陽計畫 台塑集團前總裁王文淵現身頒獎",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6695123",
+"source": "鉅亨網",
+"ts": "2026-12-16T18:09:51+08:00",
+"score": 0.0,
+"sectors": [
+"塑膠"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6684685": {
+"id": "cnyes:6684685",
+"title": "華城明年AIDC營收比重逾2成 訂單能見度看至2030年",
+"summary": "華城看至2030年訂單能見度，AIDC需求強勁，明年相關營收比重估達22%。\n觀音3B廠已投產、台中廠明年Q2完工，變壓器產能將由5萬MVA增至9萬MVA。\n今年前11月外銷營收占63.09%、台電占27%，明年成長動能看台電電網、美國基建與潔淨能源。",
+"url": "https://news.cnyes.com/news/id/6684685",
+"source": "鉅亨網",
+"ts": "2026-12-16T18:03:57+08:00",
+"score": 1.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 4、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6695122": {
+"id": "cnyes:6695122",
+"title": "00919換股8進8出！新增IC通路雙雄、威剛、技嘉 剔除瑞昱、中信金",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6695122",
+"source": "鉅亨網",
+"ts": "2026-12-16T17:59:14+08:00",
+"score": 0.0,
+"sectors": [
+"半導體",
+"電腦及週邊"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"udn:9944304": {
+"id": "udn:9944304",
+"title": "凱基投信：AI 去槓桿成產業成熟重要轉折",
+"summary": "AI產業近期利空頻傳，凱基投信投資長歐陽渭棠今天表示，AI市場短期雜音增加，但長期趨勢未改；凱基投信總經理張慈恩認為，現...",
+"url": "https://money.udn.com/money/story/5607/9944304",
+"source": "經濟日報",
+"ts": "2026-12-16T18:00:50+08:00",
+"score": -0.6,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 1",
+"method": "lexicon"
 }
 }
