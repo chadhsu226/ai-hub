@@ -2,6 +2,16 @@
 
 > 每次改動後在最上方新增一筆：日期 — agent — 標題；內容寫做了什麼、為什麼、動到的檔案、commit。
 
+## 2026-12-16 — Claude（開發端）— 作品集首頁拿掉密碼閘門
+- 做了什麼：
+  - `index.html` 移除密碼畫面（表單、樣式與驗證程式），訪客打開就直接看到作品卡片；不再在首頁寫入 sessionStorage
+  - 各作品頁（showcase、index_v2、macro、backtest、crypto、dashboard）的密碼閘門完全沒動，仍共用 `aihub_gate_v1`／同一 `PW_HASH`，同一分頁在任一作品頁解鎖一次即可
+  - 首頁 WORK 02 卡片的「更新時間」照舊讀 `data/dashboard.json` 的 `generated_at`，現在打開首頁就會發出。評估後保留：內容都是公開市場行情、新聞與模型輸出，沒有金鑰或個資，而且 repo 與 `data/` 本來就是公開的（任何人都能直接打開這個網址）；代價只是每次多下載約 100 KB
+  - `DEPLOY.md` 結構表、密碼說明與驗收項目同步更新
+- 為什麼：Sean 希望訪客不用密碼就能看到作品集，作品本身仍維持限定存取
+- 動到的檔案：index.html、DEPLOY.md、AGENT_LOG.md
+- 作品名稱與檔名都沒變；主站卡片如果有寫「需密碼」之類的字樣，可改成「作品集首頁公開瀏覽，各作品需密碼」
+
 ## 2026-12-15 — Claude（開發端）— 新作品 WORK 05「虛擬幣觀測站」上線
 - **新作品**：WORK 05「虛擬幣觀測站」（Crypto Pulse），檔名 `crypto.html`，網址 https://chadhsu226.github.io/ai-hub/crypto.html
 - **一句話介紹（給主站卡片）**：瀏覽器直連幣安即時行情，報價、K 線、盤口與大單逐筆跳動，像看盤軟體一樣的繽紛虛擬幣看盤牆。

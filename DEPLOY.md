@@ -23,8 +23,8 @@
 
 | 檔案 | 內容 |
 |---|---|
-| `index.html` | **作品集首頁**：先輸入密碼，通過後顯示作品卡片 |
-| `showcase.html` | WORK 01「AI 投資決策中樞」，模擬資料，含導覽模式。**目前沒有密碼閘門** |
+| `index.html` | **作品集首頁**：不設密碼，訪客直接看到作品卡片（2026-12-16 起）；卡片「更新時間」會讀 `data/dashboard.json` 的 `generated_at` |
+| `showcase.html` | WORK 01「AI 投資決策中樞」，模擬資料，含導覽模式 |
 | `index_v2.html` | WORK 02「市場天文台」，讀取 `data/` 的真實資料 |
 | `macro.html` | WORK 03「總經儀表板」，讀取 `data/macro.json`（利率、通膨、失業率、殖利率曲線，倒掛亮燈） |
 | `backtest.html` | WORK 04「策略績效回測站」，讀取 `data/bt/`，回測在瀏覽器端計算 |
@@ -37,7 +37,7 @@
 | `data/*` | 由 **Actions** 產生並 commit，人和 agent 都不推送 |
 | `DEPLOY.md`、`AGENTS.md`、`CLAUDE.md`、`AGENT_LOG.md`、`CHANGELOG.md`、`README.md` | 文件 |
 
-**密碼**：作品集首頁、`showcase.html`、`index_v2.html`、`macro.html`、`backtest.html`、`crypto.html`、`dashboard.html` 共用 sessionStorage 鍵 `aihub_gate_v1` 和同一個 `PW_HASH`（SHA-256），同一分頁解鎖一次即可。換密碼時這些檔案要一起換。只擋一般訪客，repo 和 `data/` 仍是公開的（Sean 已知）。
+**密碼**：作品集首頁不設密碼。`showcase.html`、`index_v2.html`、`macro.html`、`backtest.html`、`crypto.html`、`dashboard.html` 共用 sessionStorage 鍵 `aihub_gate_v1` 和同一個 `PW_HASH`（SHA-256），同一分頁解鎖一次即可。換密碼時這些檔案要一起換。只擋一般訪客，repo 和 `data/` 仍是公開的（Sean 已知）。
 
 **新增作品**：在 `index.html` 的 `.grid` 裡照現有格式加一張 `<a class="card">`，並在 `AGENT_LOG.md` 記錄作品名稱、一句話介紹、檔名。GitHub agent 會依此更新主站卡片的介紹文字。
 
@@ -102,7 +102,7 @@ git log --oneline -3
 
 ## 5. 驗收（每次部署後）
 
-- 作品集首頁會先出現密碼畫面；解鎖前不載入 `data/`
+- 作品集首頁直接顯示作品卡片；各作品頁會先出現密碼畫面，解鎖前不載入 `data/`
 - `data/dashboard.json` 的 `generated_at` 在盤中 30 分鐘內；`sources` 大多數為 `ok: true`
   - `fred:DGS10` 失敗是已知狀況（有 Yahoo ^TNX 備援）
   - `twse:MIS` 若失敗，代表證交所擋了 GitHub 機房，要回報 Sean（2026-11-16 首次部署時為 OK）

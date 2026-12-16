@@ -10,17 +10,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:radial-gradient(1200px 600px at 15% -10%,#1a2550 0%,transparent 60%),radial-gradient(900px 500px at 110% 110%,#2a1a3a 0%,transparent 60%),var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 .mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em}
-#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px}
-.gbox{width:100%;max-width:380px;background:rgba(18,25,51,.92);border:1px solid var(--line);border-radius:14px;padding:28px}
-.gbox h1{margin:0 0 4px;font-size:18px}.gbox .sub{color:var(--mute);font-size:12px;margin-bottom:22px}
-.gbox label{display:block;color:var(--mute);font-size:11px;margin-bottom:6px}
-.gbox input{width:100%;padding:11px 12px;background:#0b1020;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:15px;outline:none}
-.gbox input:focus{border-color:var(--cyan)}
-.gbox button{margin-top:12px;width:100%;padding:11px;background:transparent;border:1px solid var(--cyan);border-radius:8px;color:var(--cyan);font-size:13px;cursor:pointer}
-.gbox button:hover{background:rgba(56,214,232,.1)}
-.err{min-height:18px;margin-top:10px;color:var(--coral);font-size:12px}
-.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-#app{display:none;max-width:1040px;margin:0 auto;padding:56px 24px 40px}
+#app{max-width:1040px;margin:0 auto;padding:56px 24px 40px}
 .kicker{color:var(--cyan);font-size:12px}
 h2{font-size:30px;margin:8px 0 6px}
 .lead{color:var(--mute);font-size:14px;line-height:1.7;margin:0 0 36px}
@@ -41,17 +31,6 @@ footer a{color:var(--mute)}
 </style>
 </head>
 <body>
-<div id="gate">
-  <form class="gbox" id="gform" autocomplete="off">
-    <h1 class="mono">MCU//FIN · AI LAB</h1>
-    <div class="sub mono">BETA · 限定存取</div>
-    <label class="mono" for="gpw">ACCESS CODE · 存取密碼</label>
-    <input id="gpw" type="password" autofocus>
-    <button class="mono" type="submit">UNLOCK →</button>
-    <div class="err" id="gerr"></div>
-  </form>
-</div>
-
 <main id="app">
   <div class="kicker mono">MCU FINANCE · AI LAB</div>
   <h2>AI 投資決策中樞 · 作品集</h2>
@@ -102,17 +81,8 @@ footer a{color:var(--mute)}
 </main>
 
 <script>
-const PW_HASH='26bfd4abaef8326babbc99dce3e0d00ba272bffbbed23fb8d13c98aa9e147816';
-const GATE_KEY='aihub_gate_v1'; // 與各作品頁共用，解鎖一次即可在同一分頁瀏覽
-async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function openApp(){document.getElementById('gate').style.display='none';document.getElementById('app').style.display='block';
-  fetch('data/dashboard.json?cb='+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.generated_at){const t=new Date(d.generated_at);document.getElementById('upd').textContent='更新 '+(t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}}).catch(()=>{})}
-let ok=false;try{ok=sessionStorage.getItem(GATE_KEY)===PW_HASH}catch(_){}
-if(ok)openApp();
-document.getElementById('gform').addEventListener('submit',async e=>{e.preventDefault();const box=e.currentTarget,inp=document.getElementById('gpw'),err=document.getElementById('gerr');
-  let h='';try{h=await sha(inp.value)}catch(_){err.textContent='此瀏覽器不支援驗證，請改用 https 網址開啟';return}
-  if(h===PW_HASH){try{sessionStorage.setItem(GATE_KEY,h)}catch(_){}openApp()}
-  else{err.textContent='密碼錯誤，請再試一次';box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');inp.select()}});
+// 作品集首頁不設密碼（2026-12-16 起）；各作品頁仍各自有密碼閘門（sessionStorage 鍵 aihub_gate_v1）
+fetch('data/dashboard.json?cb='+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.generated_at){const t=new Date(d.generated_at);document.getElementById('upd').textContent='更新 '+(t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}}).catch(()=>{});
 </script>
 </body>
 </html>
