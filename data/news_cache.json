@@ -319,47 +319,6 @@
 "reason": "詞典法：正向詞 3、負向詞 0",
 "method": "lexicon"
 },
-"cnyes:6691049": {
-"id": "cnyes:6691049",
-"title": "搶多空商機！期交所首批主動式ETF期貨00981A、00991A今同步掛牌",
-"summary": "期交所今掛牌首批主動式ETF期貨，標的為00981A與00991A，擴大商品版圖至主動式ETF。\n每口表彰1萬受益權單位，00981A原始保證金4.1萬元、00991A為2.6萬元，期交稅千分之0.02。\n新商品可供多空交易與精準避險；期交所提醒採保證金槓桿，須留意風險。",
-"url": "https://news.cnyes.com/news/id/6691049",
-"source": "鉅亨網",
-"ts": "2026-12-14T06:10:05+08:00",
-"score": -0.6,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 1",
-"method": "lexicon"
-},
-"cnyes:6690976": {
-"id": "cnyes:6690976",
-"title": "〈台股盤前要聞〉陽明：明年歐美長約價有望優於今年、SCFI連3漲、11月證交稅511億元連16紅",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6690976",
-"source": "鉅亨網",
-"ts": "2026-12-14T05:10:06+08:00",
-"score": 0.0,
-"sectors": [
-"航運"
-],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 0",
-"method": "lexicon"
-},
-"cnyes:6692284": {
-"id": "cnyes:6692284",
-"title": "台灣智慧國家行動方案 國科會吳誠文：三大支柱透過公私協力帶動千億美元投資",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6692284",
-"source": "鉅亨網",
-"ts": "2026-12-14T03:12:11+08:00",
-"score": 0.0,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 0",
-"method": "lexicon"
-},
 "udn:9939003": {
 "id": "udn:9939003",
 "title": "台股反彈仍有變數？法人： AI 長線趨勢未變、留意兩大關鍵時點",
@@ -10164,6 +10123,35 @@
 "sectors": [],
 "tickers": [],
 "reason": "詞典法：正向詞 3、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6699826": {
+"id": "cnyes:6699826",
+"title": "〈台股盤前要聞〉緯創再砸逾223億元擴充AI與網通產品產能、華碩施崇棠：輝達伺服器租賃對台廠影響有限",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6699826",
+"source": "鉅亨網",
+"ts": "2026-12-21T05:10:04+08:00",
+"score": 0.0,
+"sectors": [
+"電腦及週邊",
+"通信網路"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"udn:9952227": {
+"id": "udn:9952227",
+"title": "12月21日 五件財經大事搶先看",
+"summary": "經濟日報整理五件不可不知的財經大事，讓讀者在每天清晨能快速掌握最重要的財經大事。",
+"url": "https://money.udn.com/money/story/5607/9952227",
+"source": "經濟日報",
+"ts": "2026-12-21T03:18:14+08:00",
+"score": 0.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
 "method": "lexicon"
 }
 }
