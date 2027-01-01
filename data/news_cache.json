@@ -1,17 +1,4 @@
 {
-"cnyes:6704763": {
-"id": "cnyes:6704763",
-"title": "〈熱門股〉鈺齊擴產力推明年營運續成長 周漲16%突破平台整理區",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6704763",
-"source": "鉅亨網",
-"ts": "2026-12-25T11:15:43+08:00",
-"score": 0.8,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 2、負向詞 0",
-"method": "lexicon"
-},
 "cnyes:6704838": {
 "id": "cnyes:6704838",
 "title": "〈熱門股〉台泥再祭4.3萬張庫藏股護盤 股價帶量收復月線",
@@ -23,60 +10,6 @@
 "sectors": [],
 "tickers": [],
 "reason": "詞典法：正向詞 0、負向詞 0",
-"method": "lexicon"
-},
-"cnyes:6704802": {
-"id": "cnyes:6704802",
-"title": "〈ESG狂潮〉升格雙標竿分行！臺企銀125家全數導入友善輔具包與防詐ATM",
-"summary": "臺企銀升級無障礙環境，全台125家分行配備金融友善輔具包，錦和分行及營業部升格標竿分行。\n邀中華民國身心障礙聯盟實地體驗，檢視入口動線、櫃檯與ATM流程，強化第一線協助能力。\n導入報讀擴視機、視障語音ATM與容膝式ATM，並設防詐警語；全台分行也加入失智友善組織。",
-"url": "https://news.cnyes.com/news/id/6704802",
-"source": "鉅亨網",
-"ts": "2026-12-25T12:14:11+08:00",
-"score": 0.0,
-"sectors": [
-"金融保險"
-],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 0",
-"method": "lexicon"
-},
-"cnyes:6704804": {
-"id": "cnyes:6704804",
-"title": "鉅亨速報 - Factset 最新調查：來億-KY(6890-TW)EPS預估下修至10.7元，預估目標價為170元",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6704804",
-"source": "鉅亨網",
-"ts": "2026-12-25T12:10:32+08:00",
-"score": -0.6,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 1",
-"method": "lexicon"
-},
-"cnyes:6704803": {
-"id": "cnyes:6704803",
-"title": "鉅亨速報 - Factset 最新調查：全新(2455-TW)目標價調降至431元，幅度約6.41%",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6704803",
-"source": "鉅亨網",
-"ts": "2026-12-25T12:10:24+08:00",
-"score": -0.6,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 0、負向詞 1",
-"method": "lexicon"
-},
-"cnyes:6704416": {
-"id": "cnyes:6704416",
-"title": "環球晶明年展望超預期、外銷訂單連22紅、台灣11月失業率3.31% 本周大事回顧",
-"summary": "",
-"url": "https://news.cnyes.com/news/id/6704416",
-"source": "鉅亨網",
-"ts": "2026-12-25T12:10:03+08:00",
-"score": 0.6,
-"sectors": [],
-"tickers": [],
-"reason": "詞典法：正向詞 1、負向詞 0",
 "method": "lexicon"
 },
 "udn:9962167": {
@@ -8574,6 +8507,62 @@
 "url": "https://money.udn.com/money/story/5607/9974514",
 "source": "經濟日報",
 "ts": "2027-01-01T10:10:14+08:00",
+"score": 0.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6710764": {
+"id": "cnyes:6710764",
+"title": "台股2026全年大漲近萬點、龔明鑫估今年GDP保6衝7、景氣燈號連12紅 本周大事回顧",
+"summary": "",
+"url": "https://news.cnyes.com/news/id/6710764",
+"source": "鉅亨網",
+"ts": "2027-01-01T12:10:04+08:00",
+"score": 0.6,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 1、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6711080": {
+"id": "cnyes:6711080",
+"title": "萬元紅包搶先領！第一批458萬人1/26先入帳 莊翠雲曝5大領取管道時程",
+"summary": "財長莊翠雲稱116年普發現金1萬元，約458萬人1/26直接入帳，另有ATM、郵局等5管道，領取至116/8/31\n財政部推所得稅減稅與國安基金擴大至1兆元，莊翠雲估116年5月報稅更有感，盼穩市並提振民眾信心",
+"url": "https://news.cnyes.com/news/id/6711080",
+"source": "鉅亨網",
+"ts": "2027-01-01T11:30:45+08:00",
+"score": 0.0,
+"sectors": [],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6711082": {
+"id": "cnyes:6711082",
+"title": "〈熱門股〉匯鑽科把握AI需求加速擴充泰.越新產能 股價周漲19.13%",
+"summary": "匯鑽科布局AI液冷散熱、CPO光通訊模組與Nearline HDD，泰國廠二期預計2027年開出新產能。\nASIC水冷板鍍鎳、鍍金已獲散熱廠認證，可隨時依客戶通知量產；3C產品占比將由75%降至20%。",
+"url": "https://news.cnyes.com/news/id/6711082",
+"source": "鉅亨網",
+"ts": "2027-01-01T11:17:25+08:00",
+"score": 0.0,
+"sectors": [
+"半導體",
+"電子零組件",
+"通信網路"
+],
+"tickers": [],
+"reason": "詞典法：正向詞 0、負向詞 0",
+"method": "lexicon"
+},
+"cnyes:6711073": {
+"id": "cnyes:6711073",
+"title": "幸福職場大禮包！企業托育年補助加碼至150萬享200%抵稅 首期申請到「這天」",
+"summary": "勞動部、財政部推企業托兒新制，116年起設施補助年上限增至150萬元，教保、護理等人事費也加碼。\n企業托兒支出可享當年度所得額200%加成減除，首期補助申請至3月31日止，須備妥證明文件線上申辦。",
+"url": "https://news.cnyes.com/news/id/6711073",
+"source": "鉅亨網",
+"ts": "2027-01-01T11:01:25+08:00",
 "score": 0.0,
 "sectors": [],
 "tickers": [],
